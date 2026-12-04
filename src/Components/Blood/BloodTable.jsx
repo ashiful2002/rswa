@@ -38,7 +38,7 @@ const SkeletonRow = () => (
 );
 
 const CardSkeleton = () => (
-  <div className="shadow-2xs animate-pulse rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+  <div className="shadow-2xs animate-pulse rounded-2xl border border-slate-200  p-4 dark:border-slate-800 dark:bg-slate-900">
     <div className="flex items-center justify-between">
       <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800" />
       <div className="h-6 w-16 rounded-full bg-slate-200 dark:bg-slate-800" />
@@ -127,7 +127,7 @@ const BloodTable = ({
               onClick={() => handleViewChange("auto")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                 viewMode === "auto"
-                  ? "bg-white text-emerald-600 shadow-2xs dark:bg-slate-800 dark:text-emerald-400"
+                  ? " text-emerald-600 shadow-2xs dark:bg-slate-800 dark:text-emerald-400"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
               title="Auto: Cards on mobile, Table on desktop"

@@ -775,7 +775,7 @@ const ProfilePage = () => {
               {donationHistory.map((item, idx) => (
                 <div
                   key={`${item.date}-${idx}`}
-                  className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs shadow-sm transition-colors hover:border-rose-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-rose-500/40"
+                  className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/90  px-3 py-2 text-xs shadow-sm transition-colors hover:border-rose-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-rose-500/40"
                 >
                   <Calendar className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -822,14 +822,14 @@ const ProfilePage = () => {
               value={newDonationDate}
               max={new Date().toISOString().split("T")[0]}
               onChange={(e) => setNewDonationDate(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200  px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
             <input
               type="text"
               value={newDonationNote}
               onChange={(e) => setNewDonationNote(e.target.value)}
               placeholder="Optional note (e.g. Hospital / City)"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200  px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
             <button
               type="button"

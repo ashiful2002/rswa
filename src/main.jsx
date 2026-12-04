@@ -173,6 +173,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/birthday-card",
+        // fallback: "",
         element: <Navigate to="/dashboard/birthday-card" replace />,
       },
       {

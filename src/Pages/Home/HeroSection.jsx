@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "../../Components/ui/button";
 import Slider from "./Slider";
 import { useNavigate } from "react-router-dom";
-import { Heart, Droplet } from "lucide-react";
+import { Droplet } from "lucide-react";
 
 const HeroSection = () => {
   const navigate = useNavigate();

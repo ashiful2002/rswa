@@ -337,7 +337,7 @@ const DashboardUserManagement = () => {
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
                       roleFilter === r
-                        ? "bg-white/25 text-white"
+                        ? "/25 text-white"
                         : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
                     }`}
                   >

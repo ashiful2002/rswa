@@ -12,7 +12,7 @@ const About = () => {
       />
       <PageTitle title="About" heading="about" />
 
-      <div className="mx-auto max-w-4xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 sm:p-8 sm:text-base">
+      <div className="mx-auto max-w-4xl space-y-4 rounded-2xl border border-slate-200  p-6 text-sm leading-relaxed text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 sm:p-8 sm:text-base">
         {aboutBangla &&
           aboutBangla.map((item, index) => <p key={index}>{item.para}</p>)}
 

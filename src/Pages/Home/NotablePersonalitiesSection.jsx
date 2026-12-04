@@ -118,6 +118,42 @@ const NotablePersonalitiesSection = () => {
   const [selectedPerson, setSelectedPerson] = useState(null);
 
   useEffect(() => {
+    const schemaId = "rswa-notable-personalities-schema";
+    let scriptEl = document.getElementById(schemaId);
+    if (!scriptEl) {
+      scriptEl = document.createElement("script");
+      scriptEl.id = schemaId;
+      scriptEl.type = "application/ld+json";
+      document.head.appendChild(scriptEl);
+    }
+
+    scriptEl.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "রৌমারী বিখ্যাত ব্যাক্তিগণ | Notable Personalities of Rowmari",
+      itemListElement: NOTABLE_PERSONALITIES.map((person, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Person",
+          name: person.name,
+          jobTitle: person.title,
+          description: person.summary,
+          birthPlace: {
+            "@type": "Place",
+            name: person.birthplace,
+          },
+        },
+      })),
+    });
+
+    return () => {
+      const existing = document.getElementById(schemaId);
+      if (existing) existing.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!selectedPerson) return;
     const handleKeyDown = (e) => {
       if (e.key === "Escape") setSelectedPerson(null);
@@ -212,11 +248,11 @@ const NotablePersonalitiesSection = () => {
           onClick={() => setSelectedPerson(null)}
         >
           <div
-            className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl dark:border-slate-700/80 dark:!bg-slate-900 dark:text-slate-100"
+            className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90  text-slate-900 shadow-2xl dark:border-slate-700/80 dark:!bg-slate-900 dark:text-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Top Header */}
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200/80 bg-white/95 p-5 backdrop-blur-md dark:border-slate-800 dark:!bg-slate-900/95 sm:p-6">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200/80 /95 p-5 backdrop-blur-md dark:border-slate-800 dark:!bg-slate-900/95 sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 {selectedPerson.image ? (
                   <img
@@ -230,10 +266,7 @@ const NotablePersonalitiesSection = () => {
                   </div>
                 )}
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                    <Award className="h-3 w-3" />
-                    রৌমারী বিখ্যাত ব্যাক্তিগণ
-                  </span>
+                  
                   <h3
                     id="personality-modal-title"
                     className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white sm:text-2xl"

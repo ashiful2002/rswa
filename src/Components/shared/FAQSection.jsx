@@ -68,7 +68,7 @@ const FAQSection = ({
           return (
             <div
               key={idx}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition-colors dark:border-slate-800 dark:bg-slate-900"
+              className="overflow-hidden rounded-2xl border border-slate-200  shadow-2xs transition-colors dark:border-slate-800 dark:bg-slate-900"
             >
               <button
                 type="button"

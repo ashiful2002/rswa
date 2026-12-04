@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useQuery } from "@tanstack/react-query";
@@ -22,11 +22,37 @@ import {
   ArrowLeft,
   Sparkles,
   Flag,
+  Droplet,
+  Loader2,
 } from "lucide-react";
 import SEO from "../../Components/shared/SEO";
 import { API_ENDPOINTS } from "../../config/api";
-import { InputField } from "../../Components/shared/FormFields";
+import { InputField, SelectField } from "../../Components/shared/FormFields";
 import marathonBanner from "../../assets/marathon-banner.jpg";
+import marathonBg from "../../assets/marathon-bg.jpg";
+
+const BLOOD_GROUP_OPTIONS = [
+  "A(+)ve",
+  "A(-)ve",
+  "B(+)ve",
+  "B(-)ve",
+  "O(+)ve",
+  "O(-)ve",
+  "AB(+)ve",
+  "AB(-)ve",
+];
+
+const normalizeBloodGroup = (raw) => {
+  if (!raw) return "";
+  const compact = String(raw)
+    .replace(/[()\sve]/gi, "")
+    .toLowerCase();
+  return (
+    BLOOD_GROUP_OPTIONS.find(
+      (opt) => opt.replace(/[()\sve]/gi, "").toLowerCase() === compact,
+    ) || raw
+  );
+};
 
 const CATEGORIES = [
   {
@@ -51,9 +77,10 @@ const PAYMENT_METHODS = ["bKash", "Nagad", "Rocket"];
 const MarathonForm = () => {
   const [formData, setFormData] = useState({
     category: "Student",
-    name: "",
-    gender: "Male",
     mobileNumber: "",
+    name: "",
+    bloodGroup: "",
+    gender: "Male",
     email: "",
     institutionOrOccupation: "",
     presentAddress: "",
@@ -65,6 +92,8 @@ const MarathonForm = () => {
   const [loading, setLoading] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
   const [copiedMethod, setCopiedMethod] = useState(null);
+  const [lookupStatus, setLookupStatus] = useState("idle"); // "idle" | "checking" | "found" | "not_found"
+  const lastCheckedPhoneRef = useRef("");
 
   // Live slot counts, limits & payment numbers from backend
   const { data: summary, refetch: refetchSummary } = useQuery({
@@ -82,7 +111,51 @@ const MarathonForm = () => {
   const femaleRegistered = summary?.femaleRegistered ?? 0;
   const maleRemaining = Math.max(0, maleSlotLimit - maleRegistered);
   const femaleRemaining = Math.max(0, femaleSlotLimit - femaleRegistered);
-  const registrationFee = summary?.registrationFee ?? 55;
+  const baseFee = summary?.registrationFee ?? 55;
+  const registrationFee = formData.category === "Advisor RSWA" ? 500 : baseFee;
+
+  useEffect(() => {
+    const trimmedPhone = formData.mobileNumber.trim();
+    const digits = trimmedPhone.replace(/\D/g, "");
+
+    if (digits.length < 11) {
+      setLookupStatus("idle");
+      return;
+    }
+
+    if (trimmedPhone === lastCheckedPhoneRef.current) return;
+
+    const timer = setTimeout(async () => {
+      setLookupStatus("checking");
+      lastCheckedPhoneRef.current = trimmedPhone;
+      try {
+        const res = await axios.get(
+          `${API_ENDPOINTS.BLOOD_GROUP}/public-lookup-phone`,
+          { params: { phone: trimmedPhone } },
+        );
+        const matched = res?.data?.data;
+        if (matched) {
+          setFormData((prev) => ({
+            ...prev,
+            name: matched.Name?.trim() || prev.name,
+            bloodGroup:
+              normalizeBloodGroup(matched.Blood_Group) || prev.bloodGroup,
+            email: matched.email?.trim() || prev.email,
+            presentAddress:
+              matched.Present_Address?.trim() || prev.presentAddress,
+          }));
+          setLookupStatus("found");
+        } else {
+          setLookupStatus("not_found");
+        }
+      } catch (err) {
+        console.error("Marathon donor lookup error:", err);
+        setLookupStatus("idle");
+      }
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [formData.mobileNumber]);
   const paymentNumbers = summary?.paymentNumbers || {
     bKash: "01700-000000",
     Nagad: "01800-000000",
@@ -130,6 +203,7 @@ const MarathonForm = () => {
         name: formData.name.trim(),
         mobileNumber: formData.mobileNumber.trim(),
         email: formData.email.trim(),
+        bloodGroup: formData.bloodGroup || undefined,
         institutionOrOccupation: formData.institutionOrOccupation.trim(),
         presentAddress: formData.presentAddress.trim(),
         senderMobileNumber: formData.senderMobileNumber.trim(),
@@ -162,7 +236,13 @@ const MarathonForm = () => {
   const isStudent = formData.category === "Student";
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 transition-colors duration-200 dark:bg-slate-950">
+    <div className="relative min-h-screen overflow-hidden bg-slate-50 py-8 transition-colors duration-200 dark:bg-slate-950">
+      {/* Subtle Low-Visibility Background Image */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-50 dark:opacity-25"
+        style={{ backgroundImage: `url(${marathonBg})` }}
+      />
       <SEO
         title="Victory Day Mini Marathon 2026 | RSWA"
         description="Register for RSWA Victory Day Mini Marathon 2026 | Season 2 (16 December, 2026) at Tura Road, Rowmari. 4.5 KM Male & 1.6 KM Female race categories."
@@ -170,7 +250,7 @@ const MarathonForm = () => {
         canonicalPath="/student-award/forms/marathon"
       />
 
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6">
         {/* Back Link */}
         <div className="mb-4">
           <Link
@@ -183,19 +263,19 @@ const MarathonForm = () => {
         </div>
 
         {/* Banner Image */}
-        <div className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 shadow-lg dark:border-emerald-500/15">
+        {/* <div className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 shadow-lg dark:border-emerald-500/15">
           <img
             src={marathonBanner}
             alt="RSWA Presents Victory Day Mini Marathon 2026"
             className="h-44 w-full object-cover sm:h-60"
           />
-        </div>
+        </div> */}
 
         {/* Event Details Header Card */}
-        <div className="mb-6 rounded-3xl border border-slate-200/70 bg-card p-6 shadow-sm dark:border-slate-800/60 dark:!bg-slate-900 sm:p-8">
+        <div className="mb-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-               Season 2 • Organized by RSWA
+              Season 2 • Organized by RSWA
             </span>
             <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
               Fee: {registrationFee}৳
@@ -227,7 +307,7 @@ const MarathonForm = () => {
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   4.5 KM (Male)
                 </h2>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shadow-2xs dark:!bg-slate-800 dark:text-emerald-300">
+                <span className="shadow-2xs rounded-full px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:!bg-slate-800 dark:text-emerald-300">
                   {maleRemaining} / {maleSlotLimit} left
                 </span>
               </div>
@@ -242,7 +322,9 @@ const MarathonForm = () => {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  <span>No Cut off time • Slot: {maleSlotLimit} Participants</span>
+                  <span>
+                    No Cut off time • Slot: {maleSlotLimit} Participants
+                  </span>
                 </li>
               </ul>
             </div>
@@ -252,7 +334,7 @@ const MarathonForm = () => {
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   1.6 KM (Female)
                 </h2>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-600 shadow-2xs dark:!bg-slate-800 dark:text-rose-300">
+                <span className="shadow-2xs rounded-full px-2.5 py-0.5 text-[11px] font-bold text-rose-600 dark:!bg-slate-800 dark:text-rose-300">
                   {femaleRemaining} / {femaleSlotLimit} left
                 </span>
               </div>
@@ -267,7 +349,9 @@ const MarathonForm = () => {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5 shrink-0 text-rose-500" />
-                  <span>No Cut off time • Slot: {femaleSlotLimit} Participants</span>
+                  <span>
+                    No Cut off time • Slot: {femaleSlotLimit} Participants
+                  </span>
                 </li>
               </ul>
             </div>
@@ -300,7 +384,7 @@ const MarathonForm = () => {
 
         {/* Success Screen or Registration Form */}
         {submittedData ? (
-          <div className="rounded-3xl border border-emerald-500/20 bg-card p-8 text-center shadow-sm dark:border-emerald-500/15 dark:!bg-slate-900">
+          <div className="rounded-3xl border border-emerald-500/20 bg-white/75 p-8 text-center shadow-sm backdrop-blur-md dark:border-emerald-500/15 dark:!bg-slate-900/65">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -333,12 +417,15 @@ const MarathonForm = () => {
                     ...prev,
                     name: "",
                     mobileNumber: "",
+                    bloodGroup: "",
                     email: "",
                     institutionOrOccupation: "",
                     presentAddress: "",
                     senderMobileNumber: "",
                     transactionId: "",
                   }));
+                  lastCheckedPhoneRef.current = "";
+                  setLookupStatus("idle");
                 }}
                 className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
               >
@@ -355,7 +442,7 @@ const MarathonForm = () => {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200/70 bg-card p-6 shadow-sm dark:border-slate-800/60 dark:!bg-slate-900 sm:p-8"
+            className="space-y-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
           >
             {/* Category Selection */}
             <div>
@@ -407,19 +494,62 @@ const MarathonForm = () => {
 
             {/* Runner Details */}
             <div className="space-y-4 border-t border-slate-200/60 pt-5 dark:border-slate-800/60">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {formData.category} Information
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  {formData.category} Information
+                </h2>
+                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  Fee: {registrationFee}৳
+                </span>
+              </div>
 
               <InputField
-                label="Name"
-                name="name"
-                value={formData.name}
+                label="Mobile Number"
+                name="mobileNumber"
+                type="tel"
+                value={formData.mobileNumber}
                 onChange={handleChange}
-                placeholder="Your full name"
-                icon={User}
+                placeholder="017XXXXXXXX (auto-fills if in Blood Bank)"
+                icon={Phone}
                 required
               />
+
+              {lookupStatus === "checking" && (
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
+                  <span>Checking existing Blood Bank records...</span>
+                </div>
+              )}
+
+              {lookupStatus === "found" && (
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <span>
+                    Matched an existing Blood Bank record — your available
+                    details were auto-filled.
+                  </span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <InputField
+                  label="Name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Your full name"
+                  icon={User}
+                  required
+                />
+                <SelectField
+                  label="Blood Group (Optional)"
+                  name="bloodGroup"
+                  value={formData.bloodGroup}
+                  onChange={handleChange}
+                  options={BLOOD_GROUP_OPTIONS}
+                  placeholder="Select Blood Group"
+                  icon={Droplet}
+                />
+              </div>
 
               {/* Gender Radio */}
               <div>
@@ -432,7 +562,7 @@ const MarathonForm = () => {
                     {
                       value: "Male",
                       distance: "4.5 KM",
-                      meta: `7:00 AM • ${maleRemaining} slots left`,
+                      meta: `${maleRemaining} slots left`,
                       activeCard:
                         "border-emerald-500/60 bg-emerald-50/70 ring-2 ring-emerald-500/15 dark:border-emerald-500/50 dark:bg-emerald-950/40",
                       radioRing: "border-emerald-600 dark:border-emerald-400",
@@ -443,7 +573,7 @@ const MarathonForm = () => {
                     {
                       value: "Female",
                       distance: "1.6 KM",
-                      meta: `7:30 AM • ${femaleRemaining} slots left`,
+                      meta: `${femaleRemaining} slots left`,
                       activeCard:
                         "border-rose-500/60 bg-rose-50/70 ring-2 ring-rose-500/15 dark:border-rose-500/50 dark:bg-rose-950/35",
                       radioRing: "border-rose-600 dark:border-rose-400",
@@ -482,7 +612,7 @@ const MarathonForm = () => {
                               />
                             )}
                           </span>
-                          <div>
+                          <div className="flex items-center justify-center gap-3">
                             <div className="text-xs font-bold text-slate-900 dark:text-white">
                               {g.value}
                             </div>
@@ -507,44 +637,34 @@ const MarathonForm = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <InputField
-                  label="Mobile Number"
-                  name="mobileNumber"
-                  type="tel"
-                  value={formData.mobileNumber}
-                  onChange={handleChange}
-                  placeholder="017XXXXXXXX"
-                  icon={Phone}
-                  required
-                />
-                <InputField
-                  label="Email [For e-Certificate]"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  icon={Mail}
-                  required
-                />
-              </div>
-
               <InputField
-                label={
-                  isStudent ? "School / College" : "Designation / Occupation"
-                }
-                name="institutionOrOccupation"
-                value={formData.institutionOrOccupation}
+                label="Email [For e-Certificate & Profile]"
+                name="email"
+                type="email"
+                value={formData.email}
                 onChange={handleChange}
-                placeholder={
-                  isStudent
-                    ? "e.g., Rowmari C.G. Zaman High School"
-                    : "e.g., Teacher / Banker / Advisor"
-                }
-                icon={isStudent ? Building2 : Briefcase}
+                placeholder="you@example.com"
+                icon={Mail}
                 required
               />
+
+              {isStudent && (
+                <InputField
+                  label={
+                    isStudent ? "School / College" : "Designation / Occupation"
+                  }
+                  name="institutionOrOccupation"
+                  value={formData.institutionOrOccupation}
+                  onChange={handleChange}
+                  placeholder={
+                    isStudent
+                      ? "e.g., Rowmari C.G. Zaman High School"
+                      : "e.g., Teacher / Banker / Advisor"
+                  }
+                  icon={isStudent ? Building2 : Briefcase}
+                  required
+                />
+              )}
 
               <InputField
                 label="Present Address"
