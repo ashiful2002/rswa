@@ -173,7 +173,7 @@ const Pagination = ({
           type="button"
           onClick={() => onPageChange(activePage - 1)}
           disabled={activePage <= 1}
-          className="shadow-2xs flex h-9 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="shadow-2xs flex h-9 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-card px-3 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:!bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           title="Previous Page"
           aria-label="Previous Page"
         >
@@ -189,7 +189,7 @@ const Pagination = ({
           type="button"
           onClick={() => onPageChange(activePage + 1)}
           disabled={activePage >= totalPages}
-          className="shadow-2xs flex h-9 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="shadow-2xs flex h-9 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-card px-3 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:!bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
           title="Next Page"
           aria-label="Next Page"
         >

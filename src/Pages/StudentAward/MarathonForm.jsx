@@ -359,30 +359,45 @@ const MarathonForm = () => {
           >
             {/* Category Selection */}
             <div>
-              <label className="mb-2 block text-sm font-bold text-slate-800 dark:text-slate-100">
+              <label className="mb-2.5 block text-sm font-bold text-slate-800 dark:text-slate-100">
                 Select Category <span className="text-rose-500">*</span>
               </label>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {CATEGORIES.map((cat) => {
                   const active = formData.category === cat.id;
                   return (
                     <button
                       key={cat.id}
                       type="button"
+                      role="radio"
+                      aria-checked={active}
                       onClick={() =>
                         setFormData((prev) => ({ ...prev, category: cat.id }))
                       }
-                      className={`rounded-2xl border p-3.5 text-left transition-all ${
+                      className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-all ${
                         active
                           ? "border-emerald-500/60 bg-emerald-50/70 ring-2 ring-emerald-500/15 dark:border-emerald-500/50 dark:bg-emerald-950/40"
                           : "border-slate-200/70 bg-slate-50/60 hover:bg-slate-100/70 dark:border-slate-800/60 dark:bg-slate-800/40 dark:hover:bg-slate-800/70"
                       }`}
                     >
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {cat.label}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        {cat.subtitle}
+                      <span
+                        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                          active
+                            ? "border-emerald-600 dark:border-emerald-400"
+                            : "border-slate-300 dark:border-slate-600"
+                        }`}
+                      >
+                        {active && (
+                          <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {cat.label}
+                        </div>
+                        <div className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                          {cat.subtitle}
+                        </div>
                       </div>
                     </button>
                   );

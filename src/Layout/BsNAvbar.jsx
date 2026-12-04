@@ -8,7 +8,7 @@ import { navigation } from "../constants";
 import useAuth from "../hooks/useAuth";
 import useUserRole from "../hooks/useUserRole/UseUserRole";
 import ThemeToggle from "../Components/shared/ThemeToggle";
-import { InstallPWAButton } from "../Components/PWA/InstallPWA";
+import UserMenu from "../Components/shared/UserMenu";
 
 function BsNavbar() {
   const { user, SignOutUser } = useAuth();
@@ -18,11 +18,6 @@ function BsNavbar() {
   const canAccessDashboard =
     role === "super_admin" || role === "admin" || role === "moderator";
 
-  const handleLogOut = () => {
-    SignOutUser();
-    setExpanded(false);
-  };
-
   const closeMenu = () => setExpanded(false);
 
   return (
@@ -31,7 +26,7 @@ function BsNavbar() {
       expand="md"
       expanded={expanded}
       onToggle={(isExpanded) => setExpanded(isExpanded)}
-      className="border-b border-slate-100 bg-white/95 py-2 shadow-sm backdrop-blur-md transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95"
+      className="border-b border-slate-200/70 bg-card/95 py-2 shadow-sm backdrop-blur-md transition-colors duration-200 dark:border-slate-800/80 dark:!bg-slate-900/95"
     >
       <Container>
         {/* Brand Logo & Name */}
@@ -76,62 +71,33 @@ function BsNavbar() {
               </NavLink>
             ))}
 
-            {user && canAccessDashboard && (
-              <NavLink
-                to="/dashboard"
-                onClick={closeMenu}
-                className={({ isActive }) =>
-                  `rounded-lg px-3.5 py-2 text-sm font-medium capitalize no-underline transition-all ${
-                    isActive
-                      ? "bg-emerald-50/80 font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                      : "text-slate-700 hover:bg-slate-50 hover:text-emerald-600 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
-                  }`
-                }
-              >
-                Dashboard
-              </NavLink>
-            )}
-            {/* <ThemeToggle className="ml-2.5 h-8 w-8 rounded" /> */}
           </Nav>
 
           {/* User Auth Buttons / Profile & Theme Toggle */}
-          <div className="flex items-center justify-end gap-3 pt-2 md:pt-0">
-            <div className="hidden md:flex md:items-center md:gap-2">
-              {/* <InstallPWAButton /> */}
-              {/* <ThemeToggle /> */}
-            </div>
-
+          <div className="flex items-center justify-end gap-2 pt-2 md:pt-0">
             {user ? (
-              <div className="flex items-center gap-3">
-                <span className="hidden text-xs font-semibold text-slate-600 dark:text-slate-300 lg:inline">
-                  {user.displayName || user.email}
-                </span>
-                <button
-                  onClick={handleLogOut}
-                  className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-semibold text-white transition-all hover:bg-red-700 focus:outline-none dark:bg-red-600 dark:hover:bg-red-700"
-                >
-                  Log Out
-                </button>
-              </div>
+              <UserMenu variant="public" onAction={closeMenu} />
             ) : (
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/signin"
-                  onClick={closeMenu}
-                  className="rounded-full border border-emerald-600 px-4 py-1.5 text-xs font-semibold text-emerald-600 no-underline transition-all hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/signup"
-                  onClick={closeMenu}
-                  className="rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white no-underline transition-all hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
-                >
-                  Register
-                </Link>
-              </div>
+              <>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/signin"
+                    onClick={closeMenu}
+                    className="flex h-9 items-center rounded-full border border-emerald-600 px-4 text-xs font-semibold text-emerald-600 no-underline transition-all hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
+                  >
+                    Sign In
+                  </Link>
+                  {/* <Link
+                    to="/signup"
+                    onClick={closeMenu}
+                    className="flex h-9 items-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white no-underline transition-all hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+                  >
+                    Register
+                  </Link> */}
+                </div>
+                <ThemeToggle className="h-9 w-9" />
+              </>
             )}
-            <ThemeToggle className="ml-2.5 h-8 w-8 rounded" />
           </div>
         </Navbar.Collapse>
       </Container>

@@ -113,7 +113,7 @@ const BloodTable = ({
               onClick={() => handleViewChange("auto")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                 viewMode === "auto"
-                  ? "bg-white text-emerald-600 shadow-2xs dark:bg-slate-800 dark:text-emerald-400"
+                  ? "bg-card text-emerald-600 shadow-2xs dark:!bg-slate-800 dark:text-emerald-400"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
               title="Auto: Cards on mobile, Table on desktop"
@@ -128,7 +128,7 @@ const BloodTable = ({
               onClick={() => handleViewChange("table")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                 viewMode === "table"
-                  ? "bg-white text-emerald-600 shadow-2xs dark:bg-slate-800 dark:text-emerald-400"
+                  ? "bg-card text-emerald-600 shadow-2xs dark:!bg-slate-800 dark:text-emerald-400"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
               title="Classic Full Table View"
@@ -142,7 +142,7 @@ const BloodTable = ({
               onClick={() => handleViewChange("cards")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
                 viewMode === "cards"
-                  ? "bg-white text-emerald-600 shadow-2xs dark:bg-slate-800 dark:text-emerald-400"
+                  ? "bg-card text-emerald-600 shadow-2xs dark:!bg-slate-800 dark:text-emerald-400"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
               title="Card View (Optimized for touch and mobile)"
@@ -164,7 +164,7 @@ const BloodTable = ({
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="shadow-2xs animate-pulse rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                  className="shadow-2xs animate-pulse rounded-2xl border border-slate-200 bg-card p-4 dark:border-slate-800 dark:!bg-slate-900"
                 >
                   <div className="flex items-center justify-between">
                     <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-800" />
@@ -191,7 +191,7 @@ const BloodTable = ({
                 return (
                   <div
                     key={donor._id || index}
-                    className="shadow-2xs flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-slate-300 hover:shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+                    className="shadow-2xs flex flex-col justify-between rounded-2xl border border-slate-200 bg-card p-4 transition-all hover:border-slate-300 hover:shadow-xs dark:border-slate-800 dark:!bg-slate-900 dark:hover:border-slate-700"
                   >
                     <div>
                       {/* Top Row: Serial + Name & Blood Group Pill */}
@@ -332,7 +332,7 @@ const BloodTable = ({
       {/* ========================================================= */}
       {showTable && (
         <div
-          className={`shadow-xs overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${tableContainerClass}`}
+          className={`shadow-xs overflow-hidden rounded-2xl border border-slate-200 bg-card dark:border-slate-800 dark:!bg-slate-900 ${tableContainerClass}`}
         >
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">

@@ -21,6 +21,26 @@ import useDebounce from "../../../hooks/useDebounce";
 import useUserRole from "../../../hooks/useUserRole/UseUserRole";
 import Pagination from "../../../Components/shared/Pagination";
 import { formatDonorDate } from "../../../utils/formatDonorDate";
+import logo from "../../../assets/logo.png";
+
+const loadAndCropLogo = (url) => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.src = url;
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      const size = Math.min(img.width, img.height);
+      const x = (img.width - size) / 2;
+      const y = (img.height - size) / 2;
+      ctx.drawImage(img, x, y, size, size, 0, 0, 128, 128);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => resolve(null);
+  });
+};
 
 const STATUS_BADGES = {
   verified:
@@ -144,12 +164,31 @@ const DashboardMarathon = () => {
   };
 
   const handleStatusChange = async (reg, newStatus) => {
+    const isVerify = newStatus === "verified";
+    const confirm = await Swal.fire({
+      title: isVerify ? "Verify Payment?" : "Reject Payment?",
+      text: `${isVerify ? "Verify" : "Reject"} ${reg.name}'s ${reg.paymentMethod} payment (TrxID: ${reg.transactionId})?`,
+      icon: isVerify ? "question" : "warning",
+      showCancelButton: true,
+      confirmButtonColor: isVerify ? "#059669" : "#d97706",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: isVerify ? "Yes, Verify" : "Yes, Reject",
+    });
+
+    if (!confirm.isConfirmed) return;
+
     try {
       await axiosSecure.patch(`${API_ENDPOINTS.MARATHON}/${reg._id}/status`, {
         paymentStatus: newStatus,
       });
       refetchRegistrations();
       refetchSummary();
+      Swal.fire({
+        icon: "success",
+        title: isVerify ? "Payment Verified" : "Payment Rejected",
+        timer: 1500,
+        showConfirmButton: false,
+      });
     } catch (err) {
       Swal.fire(
         "Error",
@@ -198,11 +237,80 @@ const DashboardMarathon = () => {
         },
       });
       const rows = res?.data?.data || [];
-      const doc = new jsPDF({ orientation: "landscape" });
-      doc.setFontSize(14);
-      doc.text("RSWA Victory Day Mini Marathon 2026 — Runners List", 14, 15);
+
+      if (rows.length === 0) {
+        Swal.fire({
+          icon: "info",
+          title: "No Data to Export",
+          text: "No marathon registrations match the current filters.",
+          confirmButtonColor: "#059669",
+        });
+        return;
+      }
+
+      const doc = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4",
+      });
+
+      // RSWA Emerald Header Banner
+      doc.setFillColor(5, 150, 105);
+      doc.rect(0, 0, 297, 22, "F");
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont("helvetica", "bold");
+      doc.text("Rowmari Students Welfare Association (RSWA)", 14, 11);
+
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text("Victory Day Mini Marathon 2026 — Runners Report", 14, 17);
+
+      // Render logo on the top right
+      try {
+        const logoDataUrl = await loadAndCropLogo(logo);
+        if (logoDataUrl) {
+          doc.addImage(logoDataUrl, "PNG", 268, 4, 14, 14);
+        }
+      } catch (logoErr) {
+        console.error("Failed to load logo for PDF:", logoErr);
+      }
+
+      // Meta info section
+      doc.setTextColor(51, 65, 85);
+      doc.setFontSize(9);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 28);
+      doc.text(`Total Runners: ${rows.length}`, 120, 28);
+      const activeFilters = [
+        genderFilter !== "all" ? genderFilter : null,
+        categoryFilter !== "all" ? categoryFilter : null,
+        statusFilter !== "all" ? statusFilter : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      doc.text(
+        `Filter: ${activeFilters || "All Runners"}${debouncedSearch ? ` | Search: "${debouncedSearch}"` : ""}`,
+        190,
+        28,
+      );
+
       autoTable(doc, {
-        startY: 22,
+        startY: 32,
+        theme: "striped",
+        headStyles: {
+          fillColor: [5, 150, 105],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 9,
+        },
+        bodyStyles: {
+          fontSize: 8.5,
+          textColor: [30, 41, 59],
+        },
+        alternateRowStyles: {
+          fillColor: [241, 245, 249],
+        },
         head: [
           [
             "#",
@@ -210,7 +318,7 @@ const DashboardMarathon = () => {
             "Category",
             "Gender",
             "Mobile",
-            "Institution/Occupation",
+            "School / Occupation",
             "Method",
             "Sender",
             "TrxID",
@@ -219,19 +327,56 @@ const DashboardMarathon = () => {
         ],
         body: rows.map((r, i) => [
           i + 1,
-          r.name,
-          r.category,
-          r.gender,
-          r.mobileNumber,
-          r.institutionOrOccupation,
-          r.paymentMethod,
-          r.senderMobileNumber,
-          r.transactionId,
-          r.paymentStatus,
+          r.name || "",
+          r.category || "",
+          r.gender || "",
+          r.mobileNumber || "",
+          r.institutionOrOccupation || "",
+          r.paymentMethod || "",
+          r.senderMobileNumber || "",
+          r.transactionId || "",
+          r.paymentStatus || "",
         ]),
-        styles: { fontSize: 8 },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          1: { cellWidth: 36 },
+          2: { cellWidth: 26 },
+          3: { cellWidth: 18 },
+          4: { cellWidth: 27 },
+          5: { cellWidth: 48 },
+          6: { cellWidth: 20 },
+          7: { cellWidth: 27 },
+          8: { cellWidth: 34 },
+          9: { cellWidth: 20 },
+        },
+        didDrawPage: (dataArg) => {
+          const str = `Page ${doc.internal.getNumberOfPages()}`;
+          doc.setFontSize(8);
+          doc.setTextColor(148, 163, 184);
+          doc.text(
+            str,
+            dataArg.settings.margin.left,
+            doc.internal.pageSize.height - 8,
+          );
+          doc.text(
+            "RSWA Official Dashboard Report",
+            doc.internal.pageSize.width - 60,
+            doc.internal.pageSize.height - 8,
+          );
+        },
       });
-      doc.save("rswa-marathon-2026-runners.pdf");
+
+      const fileName = `RSWA_Marathon_2026_Runners_${new Date()
+        .toISOString()
+        .slice(0, 10)}.pdf`;
+      doc.save(fileName);
+
+      Swal.fire({
+        icon: "success",
+        title: "PDF Exported!",
+        text: `Exported ${rows.length} runner entries to PDF successfully.`,
+        confirmButtonColor: "#059669",
+      });
     } catch {
       Swal.fire("Error", "Failed to export PDF.", "error");
     } finally {
@@ -260,7 +405,7 @@ const DashboardMarathon = () => {
               refetchRegistrations();
               refetchSummary();
             }}
-            className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            className="rounded-xl border border-slate-200 bg-card p-2.5 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:!bg-slate-900 dark:text-slate-300 dark:hover:!bg-slate-800"
             title="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -270,7 +415,7 @@ const DashboardMarathon = () => {
             type="button"
             onClick={handleExportPDF}
             disabled={exportingPDF}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-card px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:!bg-slate-900 dark:text-slate-200 dark:hover:!bg-slate-800"
           >
             <FileDown className="h-4 w-4 text-emerald-600" />
             <span>{exportingPDF ? "Exporting..." : "Export PDF"}</span>
@@ -291,8 +436,8 @@ const DashboardMarathon = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="rounded-2xl border border-slate-200/80 bg-card p-4 dark:border-slate-800 dark:!bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Total Runners</span>
             <Users className="h-4 w-4 text-emerald-600" />
           </div>
@@ -301,10 +446,10 @@ const DashboardMarathon = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="rounded-2xl border border-slate-200/80 bg-card p-4 dark:border-slate-800 dark:!bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>4.5 KM (Male)</span>
-            <span className="font-semibold text-emerald-600">
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
               {summary?.maleRemaining ?? 55} left
             </span>
           </div>
@@ -316,10 +461,10 @@ const DashboardMarathon = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="rounded-2xl border border-slate-200/80 bg-card p-4 dark:border-slate-800 dark:!bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>1.6 KM (Female)</span>
-            <span className="font-semibold text-rose-500">
+            <span className="font-semibold text-rose-500 dark:text-rose-400">
               {summary?.femaleRemaining ?? 16} left
             </span>
           </div>
@@ -331,13 +476,13 @@ const DashboardMarathon = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="rounded-2xl border border-slate-200/80 bg-card p-4 dark:border-slate-800 dark:!bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Verified / Pending</span>
             <Clock className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
-            <span className="text-emerald-600">{summary?.verifiedCount ?? 0}</span>{" "}
+            <span className="text-emerald-600 dark:text-emerald-400">{summary?.verifiedCount ?? 0}</span>{" "}
             <span className="text-sm font-semibold text-amber-500">
               / {summary?.pendingCount ?? 0} pending
             </span>
@@ -346,7 +491,7 @@ const DashboardMarathon = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-card p-4 dark:border-slate-800 dark:!bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={genderFilter}
@@ -354,7 +499,7 @@ const DashboardMarathon = () => {
               setGenderFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:!bg-slate-800 dark:text-slate-200"
           >
             <option value="all">All Genders</option>
             <option value="Male">Male (4.5 KM)</option>
@@ -367,7 +512,7 @@ const DashboardMarathon = () => {
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:!bg-slate-800 dark:text-slate-200"
           >
             <option value="all">All Categories</option>
             <option value="Student">Student</option>
@@ -381,7 +526,7 @@ const DashboardMarathon = () => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:!bg-slate-800 dark:text-slate-200"
           >
             <option value="all">All Statuses</option>
             <option value="pending">Pending</option>
@@ -406,7 +551,7 @@ const DashboardMarathon = () => {
       </div>
 
       {/* Registrations Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card dark:border-slate-800 dark:!bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
@@ -543,7 +688,7 @@ const DashboardMarathon = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
           <form
             onSubmit={handleSaveSettings}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200/80 bg-card p-6 shadow-xl dark:border-slate-800 dark:!bg-slate-900"
           >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">
               Marathon Slot &amp; Payment Settings

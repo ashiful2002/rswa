@@ -45,7 +45,7 @@ const ProjectFormModal = ({
         className="backdrop-blur-xs fixed inset-0 bg-slate-900/60"
       />
 
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-card p-6 shadow-2xl dark:border-slate-800 dark:!bg-slate-900 sm:p-8">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
           <h3 className="text-lg font-bold text-slate-800 dark:text-white">
             {editingProject ? "Edit Project" : "Create New Project"}

@@ -1,5 +1,27 @@
-import React, { useState, useEffect } from "react";
-import { MdClose } from "react-icons/md";
+/* eslint-disable react/prop-types */
+import { useState, useEffect } from "react";
+import {
+  X,
+  User,
+  Droplet,
+  Phone,
+  MapPin,
+  Home,
+  GraduationCap,
+} from "lucide-react";
+import Swal from "sweetalert2";
+import { InputField, SelectField } from "../FormFields";
+
+const BLOOD_GROUP_OPTIONS = [
+  "A(+)ve",
+  "A(-)ve",
+  "B(+)ve",
+  "B(-)ve",
+  "O(+)ve",
+  "O(-)ve",
+  "AB(+)ve",
+  "AB(-)ve",
+];
 
 const UpdateDonorModal = ({ isOpen, onClose, donor, onUpdate }) => {
   const [formData, setFormData] = useState({
@@ -12,7 +34,17 @@ const UpdateDonorModal = ({ isOpen, onClose, donor, onUpdate }) => {
   });
 
   useEffect(() => {
-    if (donor) setFormData(donor);
+    if (donor) {
+      setFormData({
+        ...donor,
+        Name: donor.Name || "",
+        Blood_Group: donor.Blood_Group || "",
+        Phone_Number: donor.Phone_Number || "",
+        Present_Address: donor.Present_Address || "",
+        Permanent_Address: donor.Permanent_Address || "",
+        SSC_Batch: donor.SSC_Batch || "",
+      });
+    }
   }, [donor]);
 
   if (!isOpen) return null;
@@ -24,119 +56,149 @@ const UpdateDonorModal = ({ isOpen, onClose, donor, onUpdate }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const hasChanges = Object.keys(formData).some(
-      (key) => formData[key] !== donor[key],
-    );
+    const hasChanges = [
+      "Name",
+      "Blood_Group",
+      "Phone_Number",
+      "Present_Address",
+      "Permanent_Address",
+      "SSC_Batch",
+    ].some((key) => (formData[key] || "") !== (donor?.[key] || ""));
+
     if (!hasChanges) {
-      alert("No changes detected!");
+      Swal.fire({
+        icon: "info",
+        title: "No Changes Detected",
+        text: "Modify at least one field before saving.",
+        timer: 1800,
+        showConfirmButton: false,
+      });
       return;
     }
     onUpdate(formData);
   };
 
   return (
-    <div className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 p-6 shadow-2xl transition-colors dark:border-slate-800 dark:bg-slate-900">
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-        >
-          <MdClose size={20} />
-        </button>
-        <h2 className="mb-4 text-xl font-bold text-slate-800 dark:text-white">
-          Update Donor Record
-        </h2>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Full Name
-            </label>
-            <input
-              type="text"
-              name="Name"
-              value={formData.Name}
-              onChange={handleChange}
-              placeholder="Name"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        onClick={onClose}
+        className="backdrop-blur-xs fixed inset-0 bg-slate-900/60"
+      />
+
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200/70 bg-card p-6 shadow-2xl dark:border-slate-800/70 dark:!bg-slate-900 sm:p-7">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-200/60 pb-4 dark:border-slate-800/60">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+              <Droplet className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+                Update Donor Record
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Edit donor contact, blood group, or batch details
+              </p>
+            </div>
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Blood Group
-            </label>
-            <input
-              type="text"
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            aria-label="Close modal"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <InputField
+            id="donor-name"
+            name="Name"
+            label="Full Name"
+            value={formData.Name}
+            onChange={handleChange}
+            placeholder="Donor full name"
+            icon={User}
+            required
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <SelectField
+              id="donor-blood-group"
               name="Blood_Group"
+              label="Blood Group"
               value={formData.Blood_Group}
               onChange={handleChange}
-              placeholder="Blood Group (e.g. A+)"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              options={
+                BLOOD_GROUP_OPTIONS.includes(formData.Blood_Group) ||
+                !formData.Blood_Group
+                  ? BLOOD_GROUP_OPTIONS
+                  : [formData.Blood_Group, ...BLOOD_GROUP_OPTIONS]
+              }
+              placeholder="Select Group"
+              icon={Droplet}
+              required
             />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Phone Number
-            </label>
-            <input
-              type="text"
-              name="Phone_Number"
-              value={formData.Phone_Number}
-              onChange={handleChange}
-              placeholder="Phone Number"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Present Address
-            </label>
-            <input
-              type="text"
-              name="Present_Address"
-              value={formData.Present_Address}
-              onChange={handleChange}
-              placeholder="Present Address"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Permanent Address
-            </label>
-            <input
-              type="text"
-              name="Permanent_Address"
-              value={formData.Permanent_Address}
-              onChange={handleChange}
-              placeholder="Permanent Address"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
-              SSC Batch
-            </label>
-            <input
-              type="text"
+
+            <InputField
+              id="donor-ssc-batch"
               name="SSC_Batch"
+              label="SSC Batch"
               value={formData.SSC_Batch}
               onChange={handleChange}
-              placeholder="SSC Batch (e.g. 2018)"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              placeholder="e.g. 2019"
+              icon={GraduationCap}
             />
           </div>
 
-          <div className="mt-3 flex justify-end gap-4">
+          <InputField
+            id="donor-phone"
+            name="Phone_Number"
+            type="tel"
+            label="Phone Number"
+            value={formData.Phone_Number}
+            onChange={handleChange}
+            placeholder="017XXXXXXXX"
+            icon={Phone}
+            required
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <InputField
+              id="donor-present-address"
+              name="Present_Address"
+              label="Present Address"
+              value={formData.Present_Address}
+              onChange={handleChange}
+              placeholder="Present address"
+              icon={MapPin}
+            />
+
+            <InputField
+              id="donor-permanent-address"
+              name="Permanent_Address"
+              label="Permanent Address"
+              value={formData.Permanent_Address}
+              onChange={handleChange}
+              placeholder="Permanent address"
+              icon={Home}
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 border-t border-slate-200/60 pt-4 dark:border-slate-800/60">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="shadow-xs rounded-xl bg-emerald-600 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+              className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
             >
               Save Changes
             </button>
