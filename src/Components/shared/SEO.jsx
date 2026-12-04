@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 
 const SITE_URL = "https://rswaa.vercel.app";
-const DEFAULT_IMAGE =
-  "https://i.ibb.co.com/Y71y12yq/ADB58506-F4-DC-4-D18-852-E-3828-ABE49-ABE.png";
+const DEFAULT_IMAGE = "https://rswaa.vercel.app/og-image.png";
 
 const upsertMeta = (selector, attrName, attrValue, content) => {
   let el = document.querySelector(selector);

@@ -7,6 +7,25 @@ import { normalizeBloodGroup } from "../utils/formatDonorDate";
 import TabFilter from "../Components/shared/TabFilter";
 import BloodHeader from "../Components/Blood/BloodHeader";
 import BloodTable from "../Components/Blood/BloodTable";
+import FAQSection from "../Components/shared/FAQSection";
+
+const BLOOD_FAQS = [
+  {
+    question: "How do I find an emergency blood donor in Rowmari?",
+    answer:
+      "Select the required blood group tab (such as O(+)ve, A(+)ve, B(+)ve, or AB(+)ve) on the RSWA Blood Bank page, or search by location/name in the search bar. Click 'Show' next to a donor's phone number to view and call them immediately.",
+  },
+  {
+    question: "Is RSWA Blood Bank (Rowmari Blood Bank) free to use?",
+    answer:
+      "Yes. RSWA Virtual Blood Bank is a 100% free, voluntary community service operated by Rowmari Students Welfare Association to connect patients in Rowmari and Kurigram with voluntary blood donors.",
+  },
+  {
+    question: "How can I add my name to the Rowmari Blood Bank donor list?",
+    answer:
+      "Click the 'Add New Blood Group' button at the top of this page (or visit /add-bg) and fill out your name, blood group, SSC batch, present/permanent address, and contact number.",
+  },
+];
 import {
   BLOOD_GROUP_TABS,
   fetchBloodData,
@@ -168,6 +187,14 @@ const Blood = () => {
           onPageChange={goToPage}
         />
       </Suspense>
+
+      {/* Blood Bank FAQ + FAQPage JSON-LD */}
+      <FAQSection
+        title="RSWA Blood Bank — Frequently Asked Questions"
+        subtitle="Everything you need to know about finding or becoming a blood donor in Rowmari."
+        faqs={BLOOD_FAQS}
+        schemaId="rswa-blood-faq-schema"
+      />
     </div>
   );
 };

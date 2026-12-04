@@ -6,12 +6,17 @@ const Slider = () => {
   return (
     <div className="mx-auto w-full max-w-6xl">
       <Carousel interval={9000} pause={true}>
-        {sliderDetails?.map((item) => (
+        {sliderDetails?.map((item, idx) => (
           <Carousel.Item key={item.id}>
             <div className="w-full">
               <img
                 src={item.url}
                 alt={item.title}
+                width={1200}
+                height={500}
+                loading={idx === 0 ? "eager" : "lazy"}
+                fetchPriority={idx === 0 ? "high" : "auto"}
+                decoding="async"
                 className="h-[220px] w-full rounded-lg object-cover sm:h-[300px] md:h-[400px] lg:h-[500px]"
               />
             </div>

@@ -6,6 +6,30 @@ import TeamSection from "./TeamSection";
 import DonateSection from "./DonateSection";
 import TestimonialsSection from "./TestimonialsSection";
 import SEO from "../../Components/shared/SEO";
+import FAQSection from "../../Components/shared/FAQSection";
+
+const HOME_FAQS = [
+  {
+    question: "What is RSWA (Rowmari Students Welfare Association)?",
+    answer:
+      "Rowmari Students Welfare Association (RSWA) is a student-led non-profit social welfare organization in Rowmari Upazila, Kurigram, Bangladesh, founded on September 23, 2009. RSWA runs educational support, the RSWA Virtual Blood Bank, emergency contact directories, and community relief programs.",
+  },
+  {
+    question: "How can I find emergency blood donors in Rowmari Blood Bank?",
+    answer:
+      "Visit the RSWA Virtual Blood Bank (/blood) to filter verified donors by blood group (A+, A-, B+, B-, O+, O-, AB+, AB-) or search by name, address, and SSC batch, then reveal and call the donor's contact number directly.",
+  },
+  {
+    question: "How do I register as a blood donor in RSWA?",
+    answer:
+      "You can register as a donor in under a minute by visiting the Add Blood Group page (/add-bg) and submitting your name, blood group, SSC batch, address, and phone number.",
+  },
+  {
+    question: "Where can I find Rowmari emergency numbers and bus schedules?",
+    answer:
+      "Go to the Important Numbers page (/numbers) for Rowmari Hospital, Police Station, Fire Service, Ambulance contacts, and Dhaka–Rowmari bus counter numbers.",
+  },
+];
 
 const Home = () => {
   return (
@@ -27,6 +51,13 @@ const Home = () => {
       {/* <DonateSection /> */}
 
       <TestimonialsSection />
+
+      <FAQSection
+        title="Frequently Asked Questions about RSWA"
+        subtitle="Quick answers about Rowmari Students Welfare Association and our services."
+        faqs={HOME_FAQS}
+        schemaId="rswa-home-faq-schema"
+      />
     </div>
   );
 };

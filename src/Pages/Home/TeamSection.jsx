@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Section from "../../Components/shared/Section";
-import { Card, CardContent, CardHeader } from "../../components/ui/card";
+import { Card, CardContent, CardHeader } from "../../Components/ui/card";
 import {
   Avatar,
   AvatarImage,
   AvatarFallback,
-} from "../../components/ui/avatar";
+} from "../../Components/ui/avatar";
 import { Mail } from "lucide-react";
 import { FaFacebook, FaPhoneAlt } from "react-icons/fa";
 import { API_ENDPOINTS } from "../../config/api";
