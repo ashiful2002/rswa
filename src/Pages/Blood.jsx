@@ -145,10 +145,8 @@ const Blood = () => {
 
   return (
     <div className="container mx-auto py-4">
-      {/* Page Header & SEO Metadata */}
       <BloodHeader totalDonors={totalDonors} isLoading={isLoading} />
 
-      {/* TabFilter: Blood Group Pills, Live Search & Add Action Button */}
       <TabFilter
         categories={BLOOD_GROUP_TABS}
         selectedCategory={bloodGroupFilter}

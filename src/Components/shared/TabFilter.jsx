@@ -93,7 +93,7 @@ const TabFilter = ({
 
       {/* Right Section: Search & Actions */}
       <div className="flex flex-wrap items-center gap-3">
-        {searchHandler && (
+        {/* {searchHandler && (
           <div className="relative w-full md:w-72">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -114,7 +114,7 @@ const TabFilter = ({
               </button>
             )}
           </div>
-        )}
+        )} */}
 
         {rightContent}
       </div>

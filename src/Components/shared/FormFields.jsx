@@ -23,7 +23,7 @@ export const InputField = ({
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
-      <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-all focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex items-center rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2.5 transition-all focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/15 dark:border-slate-800/70 dark:bg-slate-950/70">
         {Icon && (
           <Icon className="mr-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
         )}
@@ -66,7 +66,7 @@ export const SelectField = ({
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
-      <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-all focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex items-center rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2.5 transition-all focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/15 dark:border-slate-800/70 dark:bg-slate-950/70">
         {Icon && (
           <Icon className="mr-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
         )}

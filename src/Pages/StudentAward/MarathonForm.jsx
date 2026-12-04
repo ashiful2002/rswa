@@ -183,7 +183,7 @@ const MarathonForm = () => {
         </div>
 
         {/* Banner Image */}
-        <div className="mb-6 overflow-hidden rounded-3xl border border-emerald-200 shadow-lg dark:border-emerald-900/50">
+        <div className="mb-6 overflow-hidden rounded-3xl border border-emerald-500/20 shadow-lg dark:border-emerald-500/15">
           <img
             src={marathonBanner}
             alt="RSWA Presents Victory Day Mini Marathon 2026"
@@ -192,7 +192,7 @@ const MarathonForm = () => {
         </div>
 
         {/* Event Details Header Card */}
-        <div className="mb-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div className="mb-6 rounded-3xl border border-slate-200/70 bg-card p-6 shadow-sm dark:border-slate-800/60 dark:!bg-slate-900 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                Season 2 • Organized by RSWA
@@ -222,12 +222,12 @@ const MarathonForm = () => {
 
           {/* Race Categories & Live Slot Counters */}
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+            <div className="rounded-2xl border border-emerald-500/15 bg-emerald-50/50 p-4 dark:border-emerald-500/15 dark:bg-emerald-950/25">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   4.5 KM (Male)
                 </h2>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shadow-2xs dark:bg-slate-800 dark:text-emerald-300">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shadow-2xs dark:!bg-slate-800 dark:text-emerald-300">
                   {maleRemaining} / {maleSlotLimit} left
                 </span>
               </div>
@@ -247,12 +247,12 @@ const MarathonForm = () => {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-rose-100 bg-rose-50/50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
+            <div className="rounded-2xl border border-rose-500/15 bg-rose-50/50 p-4 dark:border-rose-500/15 dark:bg-rose-950/25">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                   1.6 KM (Female)
                 </h2>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-600 shadow-2xs dark:bg-slate-800 dark:text-rose-300">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-600 shadow-2xs dark:!bg-slate-800 dark:text-rose-300">
                   {femaleRemaining} / {femaleSlotLimit} left
                 </span>
               </div>
@@ -274,7 +274,7 @@ const MarathonForm = () => {
           </div>
 
           {/* Prizes & Perks */}
-          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-200/60 pt-4 text-xs text-slate-600 dark:border-slate-800/60 dark:text-slate-300 sm:grid-cols-2">
             <div>
               <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
                 <Trophy className="h-4 w-4 text-amber-500" />
@@ -300,7 +300,7 @@ const MarathonForm = () => {
 
         {/* Success Screen or Registration Form */}
         {submittedData ? (
-          <div className="rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm dark:border-emerald-900/50 dark:bg-slate-900">
+          <div className="rounded-3xl border border-emerald-500/20 bg-card p-8 text-center shadow-sm dark:border-emerald-500/15 dark:!bg-slate-900">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -355,7 +355,7 @@ const MarathonForm = () => {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8"
+            className="space-y-6 rounded-3xl border border-slate-200/70 bg-card p-6 shadow-sm dark:border-slate-800/60 dark:!bg-slate-900 sm:p-8"
           >
             {/* Category Selection */}
             <div>
@@ -374,8 +374,8 @@ const MarathonForm = () => {
                       }
                       className={`rounded-2xl border p-3.5 text-left transition-all ${
                         active
-                          ? "border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20 dark:border-emerald-500 dark:bg-emerald-950/40"
-                          : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                          ? "border-emerald-500/60 bg-emerald-50/70 ring-2 ring-emerald-500/15 dark:border-emerald-500/50 dark:bg-emerald-950/40"
+                          : "border-slate-200/70 bg-slate-50/60 hover:bg-slate-100/70 dark:border-slate-800/60 dark:bg-slate-800/40 dark:hover:bg-slate-800/70"
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
@@ -391,7 +391,7 @@ const MarathonForm = () => {
             </div>
 
             {/* Runner Details */}
-            <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <div className="space-y-4 border-t border-slate-200/60 pt-5 dark:border-slate-800/60">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 {formData.category} Information
               </h2>
@@ -408,18 +408,33 @@ const MarathonForm = () => {
 
               {/* Gender Radio */}
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Gender <span className="text-rose-500">*</span>
+                <label className="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Gender &amp; Race Category{" "}
+                  <span className="text-rose-500">*</span>
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {[
                     {
                       value: "Male",
-                      desc: `4.5 KM • ${maleRemaining} slots left`,
+                      distance: "4.5 KM",
+                      meta: `7:00 AM • ${maleRemaining} slots left`,
+                      activeCard:
+                        "border-emerald-500/60 bg-emerald-50/70 ring-2 ring-emerald-500/15 dark:border-emerald-500/50 dark:bg-emerald-950/40",
+                      radioRing: "border-emerald-600 dark:border-emerald-400",
+                      radioDot: "bg-emerald-600 dark:bg-emerald-400",
+                      badge:
+                        "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300",
                     },
                     {
                       value: "Female",
-                      desc: `1.6 KM • ${femaleRemaining} slots left`,
+                      distance: "1.6 KM",
+                      meta: `7:30 AM • ${femaleRemaining} slots left`,
+                      activeCard:
+                        "border-rose-500/60 bg-rose-50/70 ring-2 ring-rose-500/15 dark:border-rose-500/50 dark:bg-rose-950/35",
+                      radioRing: "border-rose-600 dark:border-rose-400",
+                      radioDot: "bg-rose-600 dark:bg-rose-400",
+                      badge:
+                        "bg-rose-100/80 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300",
                     },
                   ].map((g) => {
                     const active = formData.gender === g.value;
@@ -427,21 +442,50 @@ const MarathonForm = () => {
                       <button
                         key={g.value}
                         type="button"
+                        role="radio"
+                        aria-checked={active}
                         onClick={() =>
                           setFormData((prev) => ({ ...prev, gender: g.value }))
                         }
-                        className={`rounded-xl border px-4 py-2.5 text-left transition-all ${
+                        className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all ${
                           active
-                            ? "border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40"
-                            : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                            ? g.activeCard
+                            : "border-slate-200/70 bg-slate-50/60 hover:bg-slate-100/70 dark:border-slate-800/60 dark:bg-slate-800/40 dark:hover:bg-slate-800/70"
                         }`}
                       >
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {g.value}
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                              active
+                                ? g.radioRing
+                                : "border-slate-300 dark:border-slate-600"
+                            }`}
+                          >
+                            {active && (
+                              <span
+                                className={`h-2 w-2 rounded-full ${g.radioDot}`}
+                              />
+                            )}
+                          </span>
+                          <div>
+                            <div className="text-xs font-bold text-slate-900 dark:text-white">
+                              {g.value}
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                              {g.meta}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {g.desc}
-                        </div>
+
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            active
+                              ? g.badge
+                              : "bg-slate-200/70 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300"
+                          }`}
+                        >
+                          {g.distance}
+                        </span>
                       </button>
                     );
                   })}
@@ -499,7 +543,7 @@ const MarathonForm = () => {
             </div>
 
             {/* Payment Section */}
-            <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <div className="space-y-4 border-t border-slate-200/60 pt-5 dark:border-slate-800/60">
               <div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   Payment Method (Send Money {registrationFee}৳){" "}
@@ -526,8 +570,8 @@ const MarathonForm = () => {
                       }
                       className={`cursor-pointer rounded-xl border p-3 transition-all ${
                         active
-                          ? "border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40"
-                          : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                          ? "border-emerald-500/60 bg-emerald-50/70 ring-2 ring-emerald-500/15 dark:border-emerald-500/50 dark:bg-emerald-950/40"
+                          : "border-slate-200/70 bg-slate-50/60 hover:bg-slate-100/70 dark:border-slate-800/60 dark:bg-slate-800/40 dark:hover:bg-slate-800/70"
                       }`}
                     >
                       <div className="flex items-center justify-between">
