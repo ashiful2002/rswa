@@ -13,7 +13,7 @@ const ServicesSection = () => {
   const services = [
     {
       icon: (
-        <GraduationCap className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+        <GraduationCap className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
       ),
       title: "Educational Support & Student Development",
       description:
@@ -21,7 +21,7 @@ const ServicesSection = () => {
     },
     {
       icon: (
-        <Trophy className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+        <Trophy className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
       ),
       title: "Competition & Events",
       description:
@@ -29,7 +29,7 @@ const ServicesSection = () => {
     },
     {
       icon: (
-        <Trees className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+        <Trees className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
       ),
       title: "Environmental Initiatives",
       description:
@@ -37,7 +37,7 @@ const ServicesSection = () => {
     },
     {
       icon: (
-        <Droplet className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+        <Droplet className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
       ),
       title: "Blood Donation",
       description:
@@ -45,7 +45,7 @@ const ServicesSection = () => {
     },
     {
       icon: (
-        <HeartHandshake className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+        <HeartHandshake className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
       ),
       title: "Social Welfare",
       description:
@@ -53,7 +53,7 @@ const ServicesSection = () => {
     },
     {
       icon: (
-        <ShieldAlert className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+        <ShieldAlert className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
       ),
       title: "Disaster Response",
       description:
@@ -73,16 +73,18 @@ const ServicesSection = () => {
             key={index}
             className="stagger-item shadow-xs flex flex-col justify-between rounded-xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
           >
-            <div>
-              <div className="mb-4 inline-flex rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950/50">
+            <div className="sm:flex gap-4">
+              <div className="mb-4  inline-flex h-min rounded-lg bg-emerald-50 p-3 dark:bg-emerald-950/50">
                 {service.icon}
               </div>
-              <h3 className="mb-2 text-lg font-bold text-slate-900 dark:text-slate-100">
-                {service.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {service.description}
-              </p>
+              <div>
+                <h3 className="mb-2 text-lg font-bold text-slate-900 dark:text-slate-100">
+                  {service.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {service.description}
+                </p>
+              </div>
             </div>
           </div>
         ))}

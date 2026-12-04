@@ -150,35 +150,35 @@ const UserMenu = ({ variant = "public", onAction = () => {} }) => {
                 {user.email}
               </div>
             )}
-            <span
+            {/* <span
               className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                 ROLE_STYLES[roleKey] || ROLE_STYLES.donor
               }`}
             >
               {roleLabel}
-            </span>
+            </span> */}
           </div>
 
           {/* Navigation Links */}
           <div className="p-1.5">
-            <Link
+            {/* <Link
               to="/dashboard/profile"
               onClick={handleLinkClick}
               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <UserCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>My Profile</span>
-            </Link>
+            </Link> */}
             {variant === "dashboard" ? (
               <>
-                <Link
+                {/* <Link
                   to="/dashboard"
                   onClick={handleLinkClick}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <LayoutDashboard className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Dashboard Overview</span>
-                </Link>
+                </Link> */}
                 <Link
                   to="/"
                   onClick={handleLinkClick}
@@ -198,14 +198,14 @@ const UserMenu = ({ variant = "public", onAction = () => {} }) => {
                   <LayoutDashboard className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Dashboard</span>
                 </Link>
-                <Link
+                {/* <Link
                   to="/blood"
                   onClick={handleLinkClick}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <Droplet className="h-4 w-4 text-rose-500" />
                   <span>Virtual Blood Bank</span>
-                </Link>
+                </Link> */}
               </>
             )}
 

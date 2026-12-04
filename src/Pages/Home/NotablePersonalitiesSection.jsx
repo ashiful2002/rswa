@@ -155,11 +155,21 @@ const NotablePersonalitiesSection = () => {
 
   useEffect(() => {
     if (!selectedPerson) return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
     const handleKeyDown = (e) => {
       if (e.key === "Escape") setSelectedPerson(null);
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [selectedPerson]);
 
   return (
@@ -244,48 +254,37 @@ const NotablePersonalitiesSection = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="personality-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2.5 backdrop-blur-sm sm:p-4"
           onClick={() => setSelectedPerson(null)}
         >
           <div
-            className="relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90  text-slate-900 shadow-2xl dark:border-slate-700/80 dark:!bg-slate-900 dark:text-slate-100"
+            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl dark:border-slate-700/80 dark:!bg-slate-900 dark:text-slate-100 sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Top Header */}
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200/80 /95 p-5 backdrop-blur-md dark:border-slate-800 dark:!bg-slate-900/95 sm:p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            {/* Compact Fixed Modal Header */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:!bg-slate-900/95 sm:px-6 sm:py-4">
+              <div className="flex min-w-0 items-center gap-3">
                 {selectedPerson.image ? (
                   <img
                     src={selectedPerson.image}
                     alt={selectedPerson.name}
-                    className="h-20 w-20 shrink-0 rounded-2xl object-cover object-top ring-2 ring-emerald-500/30 sm:h-24 sm:w-24"
+                    className="h-12 w-12 shrink-0 rounded-xl object-cover object-top ring-2 ring-emerald-500/30 sm:h-14 sm:w-14"
                   />
                 ) : (
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 sm:h-24 sm:w-24">
-                    <User className="h-9 w-9" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 sm:h-14 sm:w-14">
+                    <User className="h-6 w-6" />
                   </div>
                 )}
-                <div>
-                  
+                <div className="min-w-0">
                   <h3
                     id="personality-modal-title"
-                    className="mt-1.5 text-xl font-bold text-slate-900 dark:text-white sm:text-2xl"
+                    className="truncate text-base font-bold text-slate-900 dark:text-white sm:text-xl"
                   >
                     {selectedPerson.name}
                   </h3>
-                  <p className="mt-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 sm:text-sm">
+                  <p className="line-clamp-2 text-[11px] font-semibold leading-snug text-emerald-600 dark:text-emerald-400 sm:text-xs">
                     {selectedPerson.title}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600 dark:text-slate-300">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 dark:!bg-slate-800">
-                      <Calendar className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                      {selectedPerson.lifespan}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 dark:!bg-slate-800">
-                      <MapPin className="h-3 w-3 text-rose-500" />
-                      {selectedPerson.birthplace}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -293,14 +292,25 @@ const NotablePersonalitiesSection = () => {
                 type="button"
                 onClick={() => setSelectedPerson(null)}
                 aria-label="Close"
-                className="shrink-0 rounded-xl border border-slate-200/80 bg-slate-50 p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:!bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+                className="shrink-0 rounded-xl border border-slate-200/80 bg-slate-50 p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:!bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white sm:p-2"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="space-y-5 p-5 sm:p-6">
+            {/* Scrollable Modal Body */}
+            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
+              {/* Lifespan & Birthplace Badges */}
+              <div className="flex flex-wrap gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 dark:!bg-slate-800">
+                  <Calendar className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                  {selectedPerson.lifespan}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 dark:!bg-slate-800">
+                  <MapPin className="h-3 w-3 text-rose-500" />
+                  {selectedPerson.birthplace}
+                </span>
+              </div>
               {/* Summary / Full Bio */}
               <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                 {selectedPerson.fullBio && selectedPerson.fullBio.length > 0 ? (
