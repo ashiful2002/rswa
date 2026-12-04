@@ -239,7 +239,9 @@ const DashboardUserManagement = () => {
     const matchesRole =
       roleFilter === "All"
         ? true
-        : u.role?.toLowerCase() === roleFilter.toLowerCase();
+        : roleFilter === "Pending Approval"
+          ? u.profileStatus === "pending"
+          : u.role?.toLowerCase() === roleFilter.toLowerCase();
 
     return matchesSearch && matchesRole;
   });
@@ -249,6 +251,9 @@ const DashboardUserManagement = () => {
   const adminCount = users.filter((u) => u.role === "admin").length;
   const moderatorCount = users.filter((u) => u.role === "moderator").length;
   const donorCount = users.filter((u) => u.role === "donor" || !u.role).length;
+  const pendingApprovalCount = users.filter(
+    (u) => u.profileStatus === "pending",
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -314,19 +319,34 @@ const DashboardUserManagement = () => {
       {/* Filter and Search Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
-          {["All", "Admin", "Moderator", "Donor"].map((r) => (
-            <button
-              key={r}
-              onClick={() => setRoleFilter(r)}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                roleFilter === r
-                  ? "shadow-xs bg-emerald-600 text-white"
-                  : "border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-              }`}
-            >
-              {r}
-            </button>
-          ))}
+          {["All", "Pending Approval", "Admin", "Moderator", "Donor"].map(
+            (r) => (
+              <button
+                key={r}
+                onClick={() => setRoleFilter(r)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  roleFilter === r
+                    ? r === "Pending Approval"
+                      ? "shadow-xs bg-amber-500 text-white"
+                      : "shadow-xs bg-emerald-600 text-white"
+                    : "border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                }`}
+              >
+                <span>{r}</span>
+                {r === "Pending Approval" && pendingApprovalCount > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                      roleFilter === r
+                        ? "bg-white/25 text-white"
+                        : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                    }`}
+                  >
+                    {pendingApprovalCount}
+                  </span>
+                )}
+              </button>
+            ),
+          )}
         </div>
 
         <div className="relative w-full sm:w-72">
