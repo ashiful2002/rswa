@@ -26,6 +26,7 @@ import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure/useAxiosSecure";
 import { API_ENDPOINTS } from "../../../config/api";
 import { InputField, SelectField } from "../../../Components/shared/FormFields";
+import TabFilter from "../../../Components/shared/TabFilter";
 
 const BLOOD_GROUP_OPTIONS = [
   "A(+)ve",
@@ -128,6 +129,8 @@ const ProfilePage = () => {
     showInBloodBank: true,
   });
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState("profile");
+  const [avatarError, setAvatarError] = useState(false);
   const [savingDonation, setSavingDonation] = useState(false);
   const [donationForm, setDonationForm] = useState({
     donationCount: 0,
@@ -292,6 +295,20 @@ const ProfilePage = () => {
   const statusKey = profile?.profileStatus || "incomplete";
   const statusInfo = STATUS_CONFIG[statusKey] || STATUS_CONFIG.incomplete;
   const StatusIcon = statusInfo.icon;
+  const avatarUrl = !avatarError ? user?.photoURL || profile?.photoURL : null;
+  const displayTitle =
+    formData.displayName ||
+    profile?.displayName ||
+    profile?.name ||
+    user?.displayName ||
+    user?.email?.split("@")[0] ||
+    "Member";
+  const initials = displayTitle
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
   const eligibility = getEligibilityInfo(profile?.lastDonationDate);
   const donationHistory = Array.isArray(profile?.donationHistory)
     ? profile.donationHistory
@@ -402,18 +419,67 @@ const ProfilePage = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      {/* Status Banner */}
-      <div
-        className={`flex items-start gap-3 rounded-2xl border p-4 ${statusInfo.classes}`}
-      >
-        <StatusIcon className="mt-0.5 h-5 w-5 shrink-0" />
-        <div>
-          <h3 className="text-sm font-bold">{statusInfo.label}</h3>
-          <p className="mt-0.5 text-xs opacity-90">{statusInfo.desc}</p>
+      {/* User Profile Header Card */}
+      <div className="flex flex-col gap-4 rounded-3xl border border-slate-200/80 bg-card p-5 shadow-sm dark:border-slate-800 dark:!bg-slate-900 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-center gap-4">
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={displayTitle}
+              onError={() => setAvatarError(true)}
+              referrerPolicy="no-referrer"
+              className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-emerald-500/30"
+            />
+          ) : (
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-lg font-bold text-emerald-700 ring-2 ring-emerald-500/20 dark:text-emerald-300">
+              {initials || <User className="h-7 w-7" />}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold text-slate-900 dark:text-white">
+              {displayTitle}
+            </h1>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {user?.email}
+            </p>
+            {(formData.bloodGroup || profile?.bloodGroup) && (
+              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                <Droplet className="h-3 w-3" />
+                {formData.bloodGroup || profile?.bloodGroup}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div
+          className={`flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 sm:max-w-xs ${statusInfo.classes}`}
+        >
+          <StatusIcon className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="text-xs font-bold leading-tight">
+              {statusInfo.label}
+            </p>
+            <p className="mt-0.5 text-[11px] leading-snug opacity-90">
+              {statusInfo.desc}
+            </p>
+          </div>
         </div>
       </div>
 
+      {/* Section Tabs */}
+      <TabFilter
+        categories={[
+          { value: "profile", label: "Basic Information" },
+          { value: "donation", label: "Blood Donation Tracker" },
+        ]}
+        selectedCategory={activeTab}
+        setSelectedCategory={setActiveTab}
+        activeColor={activeTab === "donation" ? "rose" : "emerald"}
+        className="!mb-0"
+      />
+
       {/* Profile Form Card */}
+      {activeTab === "profile" && (
       <form
         onSubmit={handleSubmit}
         className="space-y-4 rounded-3xl border border-slate-200/80 bg-card p-6 shadow-sm dark:border-slate-800 dark:!bg-slate-900 sm:p-8"
@@ -557,8 +623,10 @@ const ProfilePage = () => {
           </button>
         </div>
       </form>
+      )}
 
       {/* Private Blood Donation Tracker (Optional) */}
+      {activeTab === "donation" && (
       <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-card p-6 shadow-sm dark:border-slate-800 dark:!bg-slate-900 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200/60 pb-4 dark:border-slate-800/60">
           <div>
@@ -764,6 +832,7 @@ const ProfilePage = () => {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };
