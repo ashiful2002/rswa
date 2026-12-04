@@ -14,6 +14,15 @@ import SEO from "../../Components/shared/SEO";
 const StudentAward = () => {
   const formSections = [
     {
+      id: "marathon-2026",
+      title: "Victory Day Mini Marathon 2026 | Season 2",
+      description:
+        "গৌরবের ৫৫ বছর, দৌড়ে এগিয়ে যাই — ১৬ ডিসেম্বর ২০২৬, তুরা রোড, রৌমারী (৪.৫ কি.মি. পুরুষ ও ১.৬ কি.মি. মহিলা)।",
+      path: "/student-award/forms/marathon",
+      status: "active",
+      badge: "সক্রিয় ইভেন্ট",
+    },
+    {
       id: "admission",
       title: "পাবলিক বিশ্ববিদ্যালয় ভর্তি সংবর্ধনা ফর্ম",
       description:

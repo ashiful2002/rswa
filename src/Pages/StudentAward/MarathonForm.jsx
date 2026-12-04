@@ -1,0 +1,601 @@
+import { useState } from "react";
+import axios from "axios";
+import Swal from "sweetalert2";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  Trophy,
+  Gift,
+  Users,
+  User,
+  Phone,
+  Mail,
+  Building2,
+  Briefcase,
+  CreditCard,
+  Copy,
+  Check,
+  CheckCircle2,
+  ArrowLeft,
+  Sparkles,
+  Flag,
+} from "lucide-react";
+import SEO from "../../Components/shared/SEO";
+import { API_ENDPOINTS } from "../../config/api";
+import { InputField } from "../../Components/shared/FormFields";
+import marathonBanner from "../../assets/marathon-banner.jpg";
+
+const CATEGORIES = [
+  {
+    id: "Student",
+    label: "Student",
+    subtitle: "School, College & University students",
+  },
+  {
+    id: "Advisor RSWA",
+    label: "Advisor RSWA",
+    subtitle: "RSWA Advisors & Alumni",
+  },
+  {
+    id: "General People",
+    label: "General People",
+    subtitle: "Open community runners",
+  },
+];
+
+const PAYMENT_METHODS = ["bKash", "Nagad", "Rocket"];
+
+const MarathonForm = () => {
+  const [formData, setFormData] = useState({
+    category: "Student",
+    name: "",
+    gender: "Male",
+    mobileNumber: "",
+    email: "",
+    institutionOrOccupation: "",
+    presentAddress: "",
+    paymentMethod: "bKash",
+    senderMobileNumber: "",
+    transactionId: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [submittedData, setSubmittedData] = useState(null);
+  const [copiedMethod, setCopiedMethod] = useState(null);
+
+  // Live slot counts, limits & payment numbers from backend
+  const { data: summary, refetch: refetchSummary } = useQuery({
+    queryKey: ["marathonSummary"],
+    queryFn: async () => {
+      const res = await axios.get(`${API_ENDPOINTS.MARATHON}/summary`);
+      return res?.data?.data || null;
+    },
+    staleTime: 30 * 1000,
+  });
+
+  const maleSlotLimit = summary?.maleSlotLimit ?? 55;
+  const femaleSlotLimit = summary?.femaleSlotLimit ?? 16;
+  const maleRegistered = summary?.maleRegistered ?? 0;
+  const femaleRegistered = summary?.femaleRegistered ?? 0;
+  const maleRemaining = Math.max(0, maleSlotLimit - maleRegistered);
+  const femaleRemaining = Math.max(0, femaleSlotLimit - femaleRegistered);
+  const registrationFee = summary?.registrationFee ?? 55;
+  const paymentNumbers = summary?.paymentNumbers || {
+    bKash: "01700-000000",
+    Nagad: "01800-000000",
+    Rocket: "01900-000000",
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCopyNumber = (method, number) => {
+    if (!number) return;
+    navigator.clipboard.writeText(number).then(() => {
+      setCopiedMethod(method);
+      setTimeout(() => setCopiedMethod(null), 2000);
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (
+      !formData.name.trim() ||
+      !formData.mobileNumber.trim() ||
+      !formData.email.trim() ||
+      !formData.institutionOrOccupation.trim() ||
+      !formData.presentAddress.trim() ||
+      !formData.senderMobileNumber.trim() ||
+      !formData.transactionId.trim()
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "All Required Fields Must Be Filled",
+        text: "Please complete all required runner and payment details before submitting.",
+        confirmButtonColor: "#059669",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await axios.post(API_ENDPOINTS.MARATHON, {
+        ...formData,
+        name: formData.name.trim(),
+        mobileNumber: formData.mobileNumber.trim(),
+        email: formData.email.trim(),
+        institutionOrOccupation: formData.institutionOrOccupation.trim(),
+        presentAddress: formData.presentAddress.trim(),
+        senderMobileNumber: formData.senderMobileNumber.trim(),
+        transactionId: formData.transactionId.trim().toUpperCase(),
+      });
+
+      setSubmittedData(res?.data?.data || formData);
+      refetchSummary();
+      Swal.fire({
+        icon: "success",
+        title: "Registration Submitted!",
+        text: "Your Victory Day Mini Marathon 2026 registration has been received. Admin will verify your TrxID shortly.",
+        confirmButtonColor: "#059669",
+      });
+    } catch (err) {
+      console.error("Marathon registration error:", err);
+      Swal.fire({
+        icon: "error",
+        title: "Submission Failed",
+        text:
+          err.response?.data?.message ||
+          "Could not submit your registration. Please try again.",
+        confirmButtonColor: "#dc2626",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const isStudent = formData.category === "Student";
+
+  return (
+    <div className="min-h-screen bg-slate-50 py-8 transition-colors duration-200 dark:bg-slate-950">
+      <SEO
+        title="Victory Day Mini Marathon 2026 | RSWA"
+        description="Register for RSWA Victory Day Mini Marathon 2026 | Season 2 (16 December, 2026) at Tura Road, Rowmari. 4.5 KM Male & 1.6 KM Female race categories."
+        keywords="RSWA Marathon, Victory Day Mini Marathon 2026, Rowmari Marathon, RSWA Sports, Rowmari"
+        canonicalPath="/student-award/forms/marathon"
+      />
+
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        {/* Back Link */}
+        <div className="mb-4">
+          <Link
+            to="/student-award"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 no-underline hover:underline dark:text-emerald-400"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Forms &amp; Events</span>
+          </Link>
+        </div>
+
+        {/* Banner Image */}
+        <div className="mb-6 overflow-hidden rounded-3xl border border-emerald-200 shadow-lg dark:border-emerald-900/50">
+          <img
+            src={marathonBanner}
+            alt="RSWA Presents Victory Day Mini Marathon 2026"
+            className="h-44 w-full object-cover sm:h-60"
+          />
+        </div>
+
+        {/* Event Details Header Card */}
+        <div className="mb-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+               Season 2 • Organized by RSWA
+            </span>
+            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              Fee: {registrationFee}৳
+            </span>
+          </div>
+
+          <h1 className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
+            Victory Day Mini Marathon 2026
+          </h1>
+          <p className="mt-1 text-sm font-semibold italic text-emerald-700 dark:text-emerald-400">
+            &ldquo;গৌরবের ৫৫ বছর, দৌড়ে এগিয়ে যাই&rdquo;
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium text-slate-600 dark:text-slate-300 sm:text-sm">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <span>Event Date: 16 December, 2026</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-rose-500" />
+              <span>Location: Tura Road</span>
+            </div>
+          </div>
+
+          {/* Race Categories & Live Slot Counters */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  4.5 KM (Male)
+                </h2>
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shadow-2xs dark:bg-slate-800 dark:text-emerald-300">
+                  {maleRemaining} / {maleSlotLimit} left
+                </span>
+              </div>
+              <ul className="mb-0 mt-2 list-none space-y-1.5 pl-0 text-xs text-slate-600 dark:text-slate-300">
+                <li className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>Start Time: 7:00 AM</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Flag className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>Starting Point: Shaplamor, Rowmari</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>No Cut off time • Slot: {maleSlotLimit} Participants</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-rose-100 bg-rose-50/50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                  1.6 KM (Female)
+                </h2>
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-600 shadow-2xs dark:bg-slate-800 dark:text-rose-300">
+                  {femaleRemaining} / {femaleSlotLimit} left
+                </span>
+              </div>
+              <ul className="mb-0 mt-2 list-none space-y-1.5 pl-0 text-xs text-slate-600 dark:text-slate-300">
+                <li className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-rose-500" />
+                  <span>Start Time: 7:30 AM</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Flag className="h-3.5 w-3.5 shrink-0 text-rose-500" />
+                  <span>Starting Point: 1 No Bridge, Notunbandar, Rowmari</span>
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5 shrink-0 text-rose-500" />
+                  <span>No Cut off time • Slot: {femaleSlotLimit} Participants</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Prizes & Perks */}
+          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300 sm:grid-cols-2">
+            <div>
+              <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                <Trophy className="h-4 w-4 text-amber-500" />
+                Podium Prize
+              </h3>
+              <p>4.5 KM (Male): Top 3 runners get winner prizes and Gifts.</p>
+              <p className="mt-1">
+                1.6 KM (Female): Top 3 runners get winner prizes and Gifts.
+              </p>
+            </div>
+            <div>
+              <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                <Gift className="h-4 w-4 text-emerald-600" />
+                What Every Runner Will Receive
+              </h3>
+              <p>
+                Finisher Medal • Race Bib • E-Certificate • Hydration &amp;
+                Medical Support • Refreshments after the race
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Success Screen or Registration Form */}
+        {submittedData ? (
+          <div className="rounded-3xl border border-emerald-200 bg-white p-8 text-center shadow-sm dark:border-emerald-900/50 dark:bg-slate-900">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <CheckCircle2 className="h-8 w-8" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+              Registration Received!
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+              Thank you,{" "}
+              <strong className="text-slate-900 dark:text-white">
+                {submittedData.name}
+              </strong>
+              . Your registration for{" "}
+              <strong>
+                {submittedData.gender === "Male"
+                  ? "4.5 KM (Male)"
+                  : "1.6 KM (Female)"}
+              </strong>{" "}
+              is pending TrxID verification (
+              <span className="font-mono font-bold">
+                {submittedData.transactionId}
+              </span>
+              ).
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmittedData(null);
+                  setFormData((prev) => ({
+                    ...prev,
+                    name: "",
+                    mobileNumber: "",
+                    email: "",
+                    institutionOrOccupation: "",
+                    presentAddress: "",
+                    senderMobileNumber: "",
+                    transactionId: "",
+                  }));
+                }}
+                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+              >
+                Register Another Runner
+              </button>
+              <Link
+                to="/"
+                className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Go Home
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8"
+          >
+            {/* Category Selection */}
+            <div>
+              <label className="mb-2 block text-sm font-bold text-slate-800 dark:text-slate-100">
+                Select Category <span className="text-rose-500">*</span>
+              </label>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {CATEGORIES.map((cat) => {
+                  const active = formData.category === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({ ...prev, category: cat.id }))
+                      }
+                      className={`rounded-2xl border p-3.5 text-left transition-all ${
+                        active
+                          ? "border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20 dark:border-emerald-500 dark:bg-emerald-950/40"
+                          : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                      }`}
+                    >
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {cat.label}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {cat.subtitle}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Runner Details */}
+            <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                {formData.category} Information
+              </h2>
+
+              <InputField
+                label="Name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Your full name"
+                icon={User}
+                required
+              />
+
+              {/* Gender Radio */}
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Gender <span className="text-rose-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    {
+                      value: "Male",
+                      desc: `4.5 KM • ${maleRemaining} slots left`,
+                    },
+                    {
+                      value: "Female",
+                      desc: `1.6 KM • ${femaleRemaining} slots left`,
+                    },
+                  ].map((g) => {
+                    const active = formData.gender === g.value;
+                    return (
+                      <button
+                        key={g.value}
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({ ...prev, gender: g.value }))
+                        }
+                        className={`rounded-xl border px-4 py-2.5 text-left transition-all ${
+                          active
+                            ? "border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40"
+                            : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {g.value}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {g.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <InputField
+                  label="Mobile Number"
+                  name="mobileNumber"
+                  type="tel"
+                  value={formData.mobileNumber}
+                  onChange={handleChange}
+                  placeholder="017XXXXXXXX"
+                  icon={Phone}
+                  required
+                />
+                <InputField
+                  label="Email [For e-Certificate]"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@example.com"
+                  icon={Mail}
+                  required
+                />
+              </div>
+
+              <InputField
+                label={
+                  isStudent ? "School / College" : "Designation / Occupation"
+                }
+                name="institutionOrOccupation"
+                value={formData.institutionOrOccupation}
+                onChange={handleChange}
+                placeholder={
+                  isStudent
+                    ? "e.g., Rowmari C.G. Zaman High School"
+                    : "e.g., Teacher / Banker / Advisor"
+                }
+                icon={isStudent ? Building2 : Briefcase}
+                required
+              />
+
+              <InputField
+                label="Present Address"
+                name="presentAddress"
+                value={formData.presentAddress}
+                onChange={handleChange}
+                placeholder="e.g., Rowmari, Kurigram"
+                icon={MapPin}
+                required
+              />
+            </div>
+
+            {/* Payment Section */}
+            <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Payment Method (Send Money {registrationFee}৳){" "}
+                  <span className="text-rose-500">*</span>
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Send Money {registrationFee}৳ to one of the numbers below and
+                  enter your Sender Number &amp; Transaction ID (TrxID).
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {PAYMENT_METHODS.map((method) => {
+                  const active = formData.paymentMethod === method;
+                  const num = paymentNumbers[method] || "N/A";
+                  return (
+                    <div
+                      key={method}
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          paymentMethod: method,
+                        }))
+                      }
+                      className={`cursor-pointer rounded-xl border p-3 transition-all ${
+                        active
+                          ? "border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40"
+                          : "border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">
+                          {method}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyNumber(method, num);
+                          }}
+                          className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700"
+                          title={`Copy ${method} number`}
+                        >
+                          {copiedMethod === method ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                      <div className="mt-1 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        {num}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <InputField
+                  label="Sender's Mobile Number"
+                  name="senderMobileNumber"
+                  type="tel"
+                  value={formData.senderMobileNumber}
+                  onChange={handleChange}
+                  placeholder="Number used to send money"
+                  icon={Phone}
+                  required
+                />
+                <InputField
+                  label="Transaction ID [TrxID]"
+                  name="transactionId"
+                  value={formData.transactionId}
+                  onChange={handleChange}
+                  placeholder="e.g., BKH9X23A1P"
+                  icon={CreditCard}
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-2xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading
+                ? "Submitting Registration..."
+                : `Submit Registration (${registrationFee}৳)`}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MarathonForm;

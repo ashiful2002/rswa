@@ -1,0 +1,675 @@
+import { useState } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import Swal from "sweetalert2";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import {
+  Flag,
+  Users,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Settings,
+  Search,
+  Trash2,
+  FileDown,
+  RefreshCw,
+} from "lucide-react";
+import { API_ENDPOINTS } from "../../../config/api";
+import useAxiosSecure from "../../../hooks/useAxiosSecure/useAxiosSecure";
+import useDebounce from "../../../hooks/useDebounce";
+import useUserRole from "../../../hooks/useUserRole/UseUserRole";
+import Pagination from "../../../Components/shared/Pagination";
+import { formatDonorDate } from "../../../utils/formatDonorDate";
+
+const STATUS_BADGES = {
+  verified:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  pending:
+    "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+  rejected: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+};
+
+const DashboardMarathon = () => {
+  const axiosSecure = useAxiosSecure();
+  const { role } = useUserRole();
+  const canManageSettings = role === "super_admin" || role === "admin";
+
+  const [genderFilter, setGenderFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit] = useState(20);
+  const [exportingPDF, setExportingPDF] = useState(false);
+
+  // Settings modal state
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsForm, setSettingsForm] = useState({
+    maleSlotLimit: 55,
+    femaleSlotLimit: 16,
+    registrationFee: 55,
+    bKash: "",
+    Nagad: "",
+    Rocket: "",
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  const debouncedSearch = useDebounce(search, 400);
+
+  // Fetch summary (slot limits + counts + payment numbers)
+  const { data: summary, refetch: refetchSummary } = useQuery({
+    queryKey: ["marathonSummary"],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`${API_ENDPOINTS.MARATHON}/summary`);
+      return res?.data?.data || null;
+    },
+    staleTime: 30 * 1000,
+  });
+
+  // Fetch paginated registrations
+  const {
+    data: regResponse,
+    isLoading,
+    refetch: refetchRegistrations,
+  } = useQuery({
+    queryKey: [
+      "marathonRegistrations",
+      {
+        gender: genderFilter,
+        category: categoryFilter,
+        paymentStatus: statusFilter,
+        search: debouncedSearch,
+        page,
+        limit,
+      },
+    ],
+    queryFn: async () => {
+      const res = await axiosSecure.get(API_ENDPOINTS.MARATHON, {
+        params: {
+          gender: genderFilter,
+          category: categoryFilter,
+          paymentStatus: statusFilter,
+          search: debouncedSearch,
+          page,
+          limit,
+        },
+      });
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
+
+  const registrations = regResponse?.data || [];
+  const totalPages = regResponse?.meta?.totalPages || 1;
+
+  const openSettingsModal = () => {
+    setSettingsForm({
+      maleSlotLimit: summary?.maleSlotLimit ?? 55,
+      femaleSlotLimit: summary?.femaleSlotLimit ?? 16,
+      registrationFee: summary?.registrationFee ?? 55,
+      bKash: summary?.paymentNumbers?.bKash || "",
+      Nagad: summary?.paymentNumbers?.Nagad || "",
+      Rocket: summary?.paymentNumbers?.Rocket || "",
+    });
+    setIsSettingsOpen(true);
+  };
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    try {
+      await axiosSecure.patch(`${API_ENDPOINTS.MARATHON}/settings`, {
+        maleSlotLimit: Number(settingsForm.maleSlotLimit),
+        femaleSlotLimit: Number(settingsForm.femaleSlotLimit),
+        registrationFee: Number(settingsForm.registrationFee),
+        paymentNumbers: {
+          bKash: settingsForm.bKash,
+          Nagad: settingsForm.Nagad,
+          Rocket: settingsForm.Rocket,
+        },
+      });
+      await refetchSummary();
+      setIsSettingsOpen(false);
+      Swal.fire("Saved!", "Marathon slot limits and payment settings updated.", "success");
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to update settings.",
+        "error",
+      );
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleStatusChange = async (reg, newStatus) => {
+    try {
+      await axiosSecure.patch(`${API_ENDPOINTS.MARATHON}/${reg._id}/status`, {
+        paymentStatus: newStatus,
+      });
+      refetchRegistrations();
+      refetchSummary();
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to update status.",
+        "error",
+      );
+    }
+  };
+
+  const handleDelete = async (reg) => {
+    const confirm = await Swal.fire({
+      title: "Delete Registration?",
+      text: `Remove ${reg.name} (${reg.transactionId})?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      confirmButtonText: "Yes, Delete",
+    });
+    if (!confirm.isConfirmed) return;
+
+    try {
+      await axiosSecure.delete(`${API_ENDPOINTS.MARATHON}/${reg._id}`);
+      refetchRegistrations();
+      refetchSummary();
+      Swal.fire("Deleted", "Registration removed.", "success");
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to delete registration.",
+        "error",
+      );
+    }
+  };
+
+  const handleExportPDF = async () => {
+    setExportingPDF(true);
+    try {
+      const res = await axiosSecure.get(API_ENDPOINTS.MARATHON, {
+        params: {
+          gender: genderFilter,
+          category: categoryFilter,
+          paymentStatus: statusFilter,
+          search: debouncedSearch,
+          page: 1,
+          limit: 500,
+        },
+      });
+      const rows = res?.data?.data || [];
+      const doc = new jsPDF({ orientation: "landscape" });
+      doc.setFontSize(14);
+      doc.text("RSWA Victory Day Mini Marathon 2026 — Runners List", 14, 15);
+      autoTable(doc, {
+        startY: 22,
+        head: [
+          [
+            "#",
+            "Name",
+            "Category",
+            "Gender",
+            "Mobile",
+            "Institution/Occupation",
+            "Method",
+            "Sender",
+            "TrxID",
+            "Status",
+          ],
+        ],
+        body: rows.map((r, i) => [
+          i + 1,
+          r.name,
+          r.category,
+          r.gender,
+          r.mobileNumber,
+          r.institutionOrOccupation,
+          r.paymentMethod,
+          r.senderMobileNumber,
+          r.transactionId,
+          r.paymentStatus,
+        ]),
+        styles: { fontSize: 8 },
+      });
+      doc.save("rswa-marathon-2026-runners.pdf");
+    } catch {
+      Swal.fire("Error", "Failed to export PDF.", "error");
+    } finally {
+      setExportingPDF(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-800 dark:text-white">
+            <Flag className="h-6 w-6 text-emerald-600" />
+            <span>Victory Day Mini Marathon 2026</span>
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Verify TrxID payments, manage race categories, and upgrade Male/Female slot limits.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              refetchRegistrations();
+              refetchSummary();
+            }}
+            className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            title="Refresh"
+          >
+            <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportPDF}
+            disabled={exportingPDF}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <FileDown className="h-4 w-4 text-emerald-600" />
+            <span>{exportingPDF ? "Exporting..." : "Export PDF"}</span>
+          </button>
+
+          {canManageSettings && (
+            <button
+              type="button"
+              onClick={openSettingsModal}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+            >
+              <Settings className="h-4 w-4" />
+              <span>Slot &amp; Payment Settings</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Total Runners</span>
+            <Users className="h-4 w-4 text-emerald-600" />
+          </div>
+          <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            {summary?.totalRegistered ?? 0}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>4.5 KM (Male)</span>
+            <span className="font-semibold text-emerald-600">
+              {summary?.maleRemaining ?? 55} left
+            </span>
+          </div>
+          <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            {summary?.maleRegistered ?? 0}{" "}
+            <span className="text-sm font-semibold text-slate-400">
+              / {summary?.maleSlotLimit ?? 55}
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>1.6 KM (Female)</span>
+            <span className="font-semibold text-rose-500">
+              {summary?.femaleRemaining ?? 16} left
+            </span>
+          </div>
+          <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            {summary?.femaleRegistered ?? 0}{" "}
+            <span className="text-sm font-semibold text-slate-400">
+              / {summary?.femaleSlotLimit ?? 16}
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Verified / Pending</span>
+            <Clock className="h-4 w-4 text-amber-500" />
+          </div>
+          <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-emerald-600">{summary?.verifiedCount ?? 0}</span>{" "}
+            <span className="text-sm font-semibold text-amber-500">
+              / {summary?.pendingCount ?? 0} pending
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={genderFilter}
+            onChange={(e) => {
+              setGenderFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <option value="all">All Genders</option>
+            <option value="Male">Male (4.5 KM)</option>
+            <option value="Female">Female (1.6 KM)</option>
+          </select>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <option value="all">All Categories</option>
+            <option value="Student">Student</option>
+            <option value="Advisor RSWA">Advisor RSWA</option>
+            <option value="General People">General People</option>
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search name, phone, TrxID..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-xs text-slate-800 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          />
+        </div>
+      </div>
+
+      {/* Registrations Table */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                <th className="px-4 py-3">#</th>
+                <th className="px-4 py-3">Runner</th>
+                <th className="px-4 py-3">Category &amp; Gender</th>
+                <th className="px-4 py-3">School / Occupation</th>
+                <th className="px-4 py-3">Payment &amp; TrxID</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Time</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {isLoading ? (
+                <tr>
+                  <td colSpan="8" className="py-10 text-center text-slate-400">
+                    Loading marathon registrations...
+                  </td>
+                </tr>
+              ) : registrations.length === 0 ? (
+                <tr>
+                  <td colSpan="8" className="py-10 text-center text-slate-400">
+                    No marathon registrations found.
+                  </td>
+                </tr>
+              ) : (
+                registrations.map((reg, idx) => {
+                  const dateInfo = formatDonorDate(reg);
+                  return (
+                    <tr
+                      key={reg._id}
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                    >
+                      <td className="px-4 py-3 text-slate-400">
+                        {(page - 1) * limit + idx + 1}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-bold text-slate-900 dark:text-white">
+                          {reg.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {reg.mobileNumber} • {reg.email}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {reg.presentAddress}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-slate-800 dark:text-slate-200">
+                          {reg.category}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {reg.gender === "Male"
+                            ? "Male (4.5 KM)"
+                            : "Female (1.6 KM)"}
+                        </div>
+                      </td>
+                      <td className="max-w-[180px] truncate px-4 py-3 text-slate-600 dark:text-slate-300">
+                        {reg.institutionOrOccupation}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-bold text-slate-800 dark:text-slate-100">
+                          {reg.paymentMethod} ({reg.amount}৳)
+                        </div>
+                        <div className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                          TrxID: {reg.transactionId}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          From: {reg.senderMobileNumber}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                            STATUS_BADGES[reg.paymentStatus] ||
+                            STATUS_BADGES.pending
+                          }`}
+                        >
+                          {reg.paymentStatus}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-[11px] text-slate-500">
+                        {dateInfo.full}
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          {reg.paymentStatus !== "verified" && (
+                            <button
+                              type="button"
+                              onClick={() => handleStatusChange(reg, "verified")}
+                              className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              title="Verify Payment"
+                            >
+                              <CheckCircle2 className="h-4 w-4" />
+                            </button>
+                          )}
+                          {reg.paymentStatus !== "rejected" && (
+                            <button
+                              type="button"
+                              onClick={() => handleStatusChange(reg, "rejected")}
+                              className="rounded-lg bg-amber-50 p-1.5 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300"
+                              title="Reject Payment"
+                            >
+                              <XCircle className="h-4 w-4" />
+                            </button>
+                          )}
+                          {canManageSettings && (
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(reg)}
+                              className="rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-400"
+                              title="Delete Registration"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      {/* Slot & Payment Settings Modal */}
+      {isSettingsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+          <form
+            onSubmit={handleSaveSettings}
+            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              Marathon Slot &amp; Payment Settings
+            </h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Male Slot Limit (4.5 KM)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={settingsForm.maleSlotLimit}
+                  onChange={(e) =>
+                    setSettingsForm((p) => ({
+                      ...p,
+                      maleSlotLimit: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Female Slot Limit (1.6 KM)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={settingsForm.femaleSlotLimit}
+                  onChange={(e) =>
+                    setSettingsForm((p) => ({
+                      ...p,
+                      femaleSlotLimit: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Registration Fee (৳)
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={settingsForm.registrationFee}
+                onChange={(e) =>
+                  setSettingsForm((p) => ({
+                    ...p,
+                    registrationFee: e.target.value,
+                  }))
+                }
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  bKash Number
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.bKash}
+                  onChange={(e) =>
+                    setSettingsForm((p) => ({ ...p, bKash: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Nagad Number
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.Nagad}
+                  onChange={(e) =>
+                    setSettingsForm((p) => ({ ...p, Nagad: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Rocket Number
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.Rocket}
+                  onChange={(e) =>
+                    setSettingsForm((p) => ({ ...p, Rocket: e.target.value }))
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingSettings}
+                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {savingSettings ? "Saving..." : "Save Settings"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default DashboardMarathon;

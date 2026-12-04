@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Award,
+  Flag,
 } from "lucide-react";
 import logo from "../../../assets/logo.png";
 import useAuth from "../../../hooks/useAuth";
@@ -43,6 +44,11 @@ const DashboardLayout = () => {
       path: "/dashboard/student-award",
       label: "Student Award",
       icon: GraduationCap,
+    },
+    {
+      path: "/dashboard/marathon",
+      label: "Mini Marathon",
+      icon: Flag,
     },
     {
       path: "/dashboard/projects",
@@ -85,6 +91,8 @@ const DashboardLayout = () => {
       return "Manage Blood Donors";
     if (location.pathname === "/dashboard/student-award")
       return "Student Award Applicants";
+    if (location.pathname === "/dashboard/marathon")
+      return "Victory Day Mini Marathon 2026";
     if (location.pathname === "/dashboard/projects")
       return "Manage Projects & Initiatives";
     if (location.pathname === "/dashboard/users") return "User Management";

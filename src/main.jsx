@@ -42,6 +42,9 @@ const HscAwardForm = lazy(
 const SscAwardForm = lazy(
   () => import("./Pages/StudentAward/SscAwardForm.jsx"),
 );
+const MarathonForm = lazy(
+  () => import("./Pages/StudentAward/MarathonForm.jsx"),
+);
 const Signin = lazy(() => import("./Pages/SignIn/Signin.jsx"));
 const Projects = lazy(() => import("./Pages/Projects/Projects.jsx"));
 const Forbidden = lazy(() => import("./Pages/Forbidden.jsx"));
@@ -70,6 +73,9 @@ const DashboardCommittee = lazy(
 );
 const DashboardContent = lazy(
   () => import("./Pages/Dashboard/DashboardContent.jsx"),
+);
+const DashboardMarathon = lazy(
+  () => import("./Pages/Dashboard/Marathon/DashboardMarathon.jsx"),
 );
 const BirthdayCardGenerator = lazy(
   () => import("./Pages/Dashboard/BirthdayCard/BirthdayCardGenerator.jsx"),
@@ -125,6 +131,10 @@ const router = createBrowserRouter([
       {
         path: "/student-award/forms/ssc",
         element: <SscAwardForm />,
+      },
+      {
+        path: "/student-award/forms/marathon",
+        element: <MarathonForm />,
       },
       {
         path: "/blood",
@@ -214,6 +224,10 @@ const router = createBrowserRouter([
       {
         path: "content",
         element: <DashboardContent />,
+      },
+      {
+        path: "marathon",
+        element: <DashboardMarathon />,
       },
     ],
   },
