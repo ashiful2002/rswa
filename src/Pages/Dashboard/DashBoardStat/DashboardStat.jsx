@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { BarChart3, RefreshCw, Award, FolderKanban } from "lucide-react";
 import { API_ENDPOINTS } from "../../../config/api";
@@ -32,30 +32,21 @@ const normalizeBloodGroup = (str) => {
 };
 
 const DashboardStat = () => {
-  const [statsData, setStatsData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // Fetch stats from backend API
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
+  const {
+    data: statsData = null,
+    isLoading: loading,
+    isError,
+    refetch: fetchData,
+  } = useQuery({
+    queryKey: ["dashboardStats"],
+    queryFn: async () => {
       const statsRes = await axios.get(API_ENDPOINTS.STATS);
-      if (statsRes?.data?.data) {
-        setStatsData(statsRes.data.data);
-      }
-    } catch (err) {
-      console.error(err);
-      setError("Failed to load dashboard statistics.");
-    } finally {
-      setLoading(false);
-    }
-  };
+      return statsRes?.data?.data || null;
+    },
+    staleTime: 60 * 1000,
+  });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const error = isError ? "Failed to load dashboard statistics." : null;
 
   if (loading) {
     return (
@@ -73,7 +64,7 @@ const DashboardStat = () => {
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-600 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-400">
         <p className="mb-2 font-semibold">{error}</p>
         <button
-          onClick={fetchData}
+          onClick={() => fetchData()}
           className="rounded-xl bg-red-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-red-700"
         >
           Retry Loading
@@ -174,7 +165,7 @@ const DashboardStat = () => {
           </p>
         </div>
         <button
-          onClick={fetchData}
+          onClick={() => fetchData()}
           className="shadow-xs flex items-center gap-1.5 self-start rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:self-auto"
         >
           <RefreshCw className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />

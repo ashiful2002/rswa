@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { API_ENDPOINTS } from "../../../config/api";
-import useAuth from "../../../hooks/useAuth";
 import useUserRole from "../../../hooks/useUserRole/UseUserRole";
 import Swal from "sweetalert2";
 import { Plus, Search, RefreshCw } from "lucide-react";
@@ -60,18 +59,6 @@ const DashboardProjects = () => {
   useEffect(() => {
     fetchProjects();
   }, [selectedCategory, searchQuery, currentPage]);
-
-  const getAuthHeaders = async () => {
-    let token = window.firebaseToken;
-    if (!token && user && typeof user.getIdToken === "function") {
-      try {
-        token = await user.getIdToken(true);
-      } catch (e) {
-        console.error("Failed to get Firebase token:", e);
-      }
-    }
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  };
 
   const fetchProjects = async () => {
     setLoading(true);

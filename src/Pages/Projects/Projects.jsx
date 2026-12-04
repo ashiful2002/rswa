@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_ENDPOINTS } from "../../config/api";
 import PageTitle from "../../Components/PageTitle";
+import SEO from "../../Components/shared/SEO";
 import { Tag } from "lucide-react";
 import ProjectCardSkeleton from "../../Components/Projects/ProjectCardSkeleton";
 
@@ -107,6 +108,12 @@ const Projects = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 py-8 transition-colors duration-200 dark:bg-slate-950">
+      <SEO
+        title="RSWA Projects & Initiatives | Rowmari Students Welfare Association"
+        description="Explore RSWA's completed educational, health, relief, cultural, and environmental projects in Rowmari, Kurigram."
+        keywords="RSWA projects, Rowmari Students Welfare Association initiatives, Rowmari social welfare, RSWA impact"
+        canonicalPath={slug ? `/projects/${slug}` : "/projects"}
+      />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <PageTitle
           title="RSWA Projects"

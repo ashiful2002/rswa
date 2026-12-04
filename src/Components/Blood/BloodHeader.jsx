@@ -9,9 +9,10 @@ const BloodHeader = ({ totalDonors = 0, isLoading = false }) => {
   return (
     <>
       <SEO
-        title="Virtual Blood Bank - Find Donors | RSWA"
-        description="Find and contact registered blood donors in Rowmari quickly through RSWA Virtual Blood Bank."
-        keywords="RSWA Blood Bank, Rowmari Blood Donor, Emergency Blood Donor Rowmari"
+        title="RSWA Blood Bank | Rowmari Virtual Blood Bank & Donor Directory"
+        description="Search and contact verified blood donors in Rowmari through RSWA Virtual Blood Bank (Rowmari Blood Bank). Find A+, A-, B+, B-, O+, O-, AB+, AB- donors in Rowmari, Kurigram."
+        keywords="RSWA, blood bank, rswa blood, rowmari blood, rowmari blood bank, rswa blood bank, Rowmari Blood Donor, Emergency Blood Donor Rowmari, Kurigram Blood Bank, রৌমারী ব্লাড ব্যাংক"
+        canonicalPath="/blood"
       />
       <h1 className="pageTitle bg-emerald-600 dark:bg-emerald-400">
         RSWA Virtual Blood Bank

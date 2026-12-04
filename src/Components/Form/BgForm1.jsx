@@ -7,7 +7,6 @@ const BgForm1 = () => {
   const [data, setData] = useState(bloodGroupData);
 
   const [newData, setNewData] = useState();
-  console.log(newData);
 
   const formik = useFormik({
     initialValues: {

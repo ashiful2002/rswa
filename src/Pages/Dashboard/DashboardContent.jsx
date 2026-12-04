@@ -5,8 +5,8 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
+} from "../../Components/ui/card";
+import { Button } from "../../Components/ui/button";
 import {
   Table,
   TableBody,
@@ -14,16 +14,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../../components/ui/table";
-import { Badge } from "../../components/ui/badge";
+} from "../../Components/ui/table";
+import { Badge } from "../../Components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../../components/ui/dialog";
-import { Input } from "../../components/ui/input";
+} from "../../Components/ui/dialog";
+import { Input } from "../../Components/ui/input";
 import { Plus, Edit2, Trash2, Eye } from "lucide-react";
 
 const DashboardContent = () => {
@@ -64,14 +64,60 @@ const DashboardContent = () => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedContent, setSelectedContent] = useState(null);
+  const [formTitle, setFormTitle] = useState("");
+  const [formType, setFormType] = useState("News");
+  const [formSummary, setFormSummary] = useState("");
 
   const handleDelete = (id) => {
     setContent(content.filter((item) => item.id !== id));
   };
 
+  const handleOpenCreate = () => {
+    setSelectedContent(null);
+    setFormTitle("");
+    setFormType("News");
+    setFormSummary("");
+    setIsDialogOpen(true);
+  };
+
   const handleEdit = (item) => {
     setSelectedContent(item);
+    setFormTitle(item.title || "");
+    setFormType(item.type || "News");
+    setFormSummary(item.summary || "");
     setIsDialogOpen(true);
+  };
+
+  const handleSaveContent = () => {
+    if (!formTitle.trim()) return;
+    if (selectedContent) {
+      setContent((prev) =>
+        prev.map((item) =>
+          item.id === selectedContent.id
+            ? {
+                ...item,
+                title: formTitle.trim(),
+                type: formType.trim() || "News",
+                summary: formSummary.trim(),
+              }
+            : item,
+        ),
+      );
+    } else {
+      setContent((prev) => [
+        {
+          id: Date.now(),
+          title: formTitle.trim(),
+          type: formType.trim() || "News",
+          author: "Admin",
+          date: new Date().toISOString().split("T")[0],
+          status: "Draft",
+          summary: formSummary.trim(),
+        },
+        ...prev,
+      ]);
+    }
+    setIsDialogOpen(false);
   };
 
   const getTypeColor = (type) => {
@@ -91,6 +137,11 @@ const DashboardContent = () => {
 
   return (
     <div className="animate-fadeIn space-y-6">
+      {/* Local Preview Notice */}
+      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+        Preview Mode: Changes made here are stored locally in your browser session until connected to a backend content API.
+      </div>
+
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="animate-slideUp">
@@ -103,7 +154,7 @@ const DashboardContent = () => {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2">
+            <Button className="gap-2" onClick={handleOpenCreate}>
               <Plus className="h-4 w-4" />
               Create Content
             </Button>
@@ -117,16 +168,20 @@ const DashboardContent = () => {
             <div className="space-y-4">
               <Input
                 placeholder="Content Title"
-                defaultValue={selectedContent?.title || ""}
+                value={formTitle}
+                onChange={(e) => setFormTitle(e.target.value)}
               />
               <Input
                 placeholder="Content Type (News, Story, Blog, Event)"
-                defaultValue={selectedContent?.type || ""}
+                value={formType}
+                onChange={(e) => setFormType(e.target.value)}
               />
               <textarea
                 placeholder="Content description or summary..."
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 rows="4"
+                value={formSummary}
+                onChange={(e) => setFormSummary(e.target.value)}
               />
               <div className="flex gap-2">
                 <Button
@@ -135,7 +190,7 @@ const DashboardContent = () => {
                 >
                   Cancel
                 </Button>
-                <Button onClick={() => setIsDialogOpen(false)}>
+                <Button onClick={handleSaveContent}>
                   {selectedContent ? "Update" : "Create"} Content
                 </Button>
               </div>

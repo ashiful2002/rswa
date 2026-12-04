@@ -44,6 +44,7 @@ const SscAwardForm = lazy(
 );
 const Signin = lazy(() => import("./Pages/SignIn/Signin.jsx"));
 const Projects = lazy(() => import("./Pages/Projects/Projects.jsx"));
+const Forbidden = lazy(() => import("./Pages/Forbidden.jsx"));
 
 // Lazy-loaded Dashboard pages
 const DashboardLayout = lazy(
@@ -158,8 +159,8 @@ const router = createBrowserRouter([
         element: <Navigate to="/dashboard/birthday-card" replace />,
       },
       {
-        path: "/dashboard",
-        element: <Navigate to="/dashboard" replace />,
+        path: "/forbidden",
+        element: <Forbidden />,
       },
     ],
   },
@@ -192,19 +193,23 @@ const router = createBrowserRouter([
       },
       {
         path: "users",
-        element: <DashboardUserManagement />,
+        element: (
+          <SuperAdminRoute>
+            <DashboardUserManagement />
+          </SuperAdminRoute>
+        ),
       },
       {
         path: "committee",
-        element: <DashboardCommittee />,
+        element: (
+          <SuperAdminRoute>
+            <DashboardCommittee />
+          </SuperAdminRoute>
+        ),
       },
       {
         path: "birthday-card",
-        element: (
-          <SuperAdminRoute>
-            <BirthdayCardGenerator />
-          </SuperAdminRoute>
-        ),
+        element: <BirthdayCardGenerator />,
       },
       {
         path: "content",
@@ -214,7 +219,15 @@ const router = createBrowserRouter([
   },
 ]);
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

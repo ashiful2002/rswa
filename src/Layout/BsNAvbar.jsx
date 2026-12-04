@@ -31,7 +31,7 @@ function BsNavbar() {
       expand="md"
       expanded={expanded}
       onToggle={(isExpanded) => setExpanded(isExpanded)}
-      className="/95 border-b border-slate-100 py-2 shadow-sm backdrop-blur-md transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95"
+      className="border-b border-slate-100 bg-white/95 py-2 shadow-sm backdrop-blur-md transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95"
     >
       <Container>
         {/* Brand Logo & Name */}

@@ -10,30 +10,33 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RSWA" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
     <!-- Primary Meta Tags -->
-    <title>RSWA | Rowmari Students Welfare Association</title>
-    <meta name="title" content="RSWA | Rowmari Students Welfare Association" />
+    <title>RSWA | Rowmari Students Welfare Association &amp; Blood Bank</title>
+    <meta name="title" content="RSWA | Rowmari Students Welfare Association &amp; Blood Bank" />
     <meta
       name="description"
-      content="Rowmari Students Welfare Association (RSWA) is a non-profit student welfare organization in Rowmari established on September 23, 2009. Dedicated to student development, virtual blood bank, emergency contacts, and social welfare."
+      content="RSWA (Rowmari Students Welfare Association) — Official portal for Rowmari Blood Bank (RSWA Blood Bank), Rowmari emergency numbers, student awards, and social welfare projects in Kurigram, Bangladesh since 2009."
     />
     <meta
       name="keywords"
-      content="RSWA, Rowmari, Rowmari Students Welfare Association, Virtual Blood Bank, Emergency Numbers, Student Welfare, Kurigram, Bangladesh"
+      content="RSWA, rswa, Rowmari Students Welfare Association, blood bank, rswa blood, rowmari blood, rowmari blood bank, rswa blood bank, Rowmari emergency numbers, RSWA student award, Rowmari, Kurigram, Bangladesh, রৌমারী, রৌমারী ব্লাড ব্যাংক, রৌমারী স্টুডেন্টস ওয়েলফেয়ার অ্যাসোসিয়েশন"
     />
-    <meta name="author" content="Rowmari Students Welfare Association" />
+    <meta name="author" content="Rowmari Students Welfare Association (RSWA)" />
+    <link rel="canonical" href="https://rswaa.vercel.app/" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RSWA - Rowmari Students Welfare Association" />
     <meta property="og:url" content="https://rswaa.vercel.app/" />
     <meta
       property="og:title"
-      content="RSWA | Rowmari Students Welfare Association"
+      content="RSWA | Rowmari Students Welfare Association &amp; Blood Bank"
     />
     <meta
       property="og:description"
-      content="Dedicated to student development, emergency blood donor connection, educational support, and community welfare in Rowmari."
+      content="Find emergency blood donors in Rowmari Blood Bank (RSWA Blood), essential Rowmari emergency numbers, student awards, and community welfare projects."
     />
     <meta
       property="og:image"
@@ -41,18 +44,18 @@
     />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://rswaa.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://rswaa.vercel.app/" />
     <meta
-      property="twitter:title"
-      content="RSWA | Rowmari Students Welfare Association"
+      name="twitter:title"
+      content="RSWA | Rowmari Students Welfare Association &amp; Blood Bank"
     />
     <meta
-      property="twitter:description"
-      content="Dedicated to student development, emergency blood donor connection, educational support, and community welfare in Rowmari."
+      name="twitter:description"
+      content="Find emergency blood donors in Rowmari Blood Bank (RSWA Blood), essential Rowmari emergency numbers, student awards, and community welfare projects."
     />
     <meta
-      property="twitter:image"
+      name="twitter:image"
       content="https://i.ibb.co.com/Y71y12yq/ADB58506-F4-DC-4-D18-852-E-3828-ABE49-ABE.png"
     />
 
@@ -64,23 +67,57 @@
       rel="stylesheet"
     />
 
-    <!-- Structured Data JSON-LD (NGO / Organization) -->
+    <!-- Structured Data JSON-LD (NGO + WebSite SearchAction) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "NGO",
-        "name": "Rowmari Students Welfare Association",
-        "alternateName": "RSWA",
-        "url": "https://rswaa.vercel.app/",
-        "logo": "https://i.ibb.co.com/Y71y12yq/ADB58506-F4-DC-4-D18-852-E-3828-ABE49-ABE.png",
-        "foundingDate": "2009-09-23",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Rowmari",
-          "addressRegion": "Kurigram",
-          "addressCountry": "Bangladesh"
-        },
-        "sameAs": ["https://www.facebook.com/ashifulislam.mukto/"]
+        "@graph": [
+          {
+            "@type": "NGO",
+            "@id": "https://rswaa.vercel.app/#organization",
+            "name": "Rowmari Students Welfare Association",
+            "alternateName": [
+              "RSWA",
+              "RSWA Rowmari",
+              "Rowmari Blood Bank",
+              "RSWA Blood Bank",
+              "রৌমারী স্টুডেন্টস ওয়েলফেয়ার অ্যাসোসিয়েশন"
+            ],
+            "url": "https://rswaa.vercel.app/",
+            "logo": "https://i.ibb.co.com/Y71y12yq/ADB58506-F4-DC-4-D18-852-E-3828-ABE49-ABE.png",
+            "foundingDate": "2009-09-23",
+            "description": "Non-profit student welfare organization in Rowmari, Kurigram, operating the Rowmari Virtual Blood Bank, emergency contact directory, and student award programs.",
+            "areaServed": {
+              "@type": "AdministrativeArea",
+              "name": "Rowmari, Kurigram, Bangladesh"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Rowmari",
+              "addressRegion": "Kurigram",
+              "addressCountry": "BD"
+            },
+            "sameAs": ["https://www.facebook.com/ashifulislam.mukto/"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://rswaa.vercel.app/#website",
+            "url": "https://rswaa.vercel.app/",
+            "name": "RSWA | Rowmari Students Welfare Association",
+            "alternateName": ["RSWA", "RSWA Blood Bank", "Rowmari Blood Bank"],
+            "publisher": {
+              "@id": "https://rswaa.vercel.app/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://rswaa.vercel.app/blood?search={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
       }
     </script>
   </head>

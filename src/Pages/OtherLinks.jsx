@@ -5,7 +5,7 @@ import IndivisualBus from "./Components/IndivisualBus";
 import EmergencyContacts from "./Components/EmergencyContacts";
 import Section from "../Components/shared/Section";
 import SEO from "../Components/shared/SEO";
-import { Button } from "../components/ui/button";
+import { Button } from "../Components/ui/button";
 
 const OtherLinks = () => {
   return (

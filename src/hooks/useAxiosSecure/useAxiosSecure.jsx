@@ -38,7 +38,7 @@ const useAxiosSecure = () => {
 
         if (status === 401) {
           auth.signOut().then(() => {
-            navigate("/login");
+            navigate("/signin");
           });
         }
 

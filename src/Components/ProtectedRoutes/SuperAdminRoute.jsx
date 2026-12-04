@@ -5,8 +5,8 @@ import useAuth from "../../hooks/useAuth";
 import DashboardSkeleton from "../Dashboard/DashboardSkeleton";
 
 /**
- * Route protection wrapper for features accessible to Moderators, Admins, and Super Admins.
- * Allows roles: 'super_admin', 'admin', 'moderator'
+ * Route protection wrapper for features restricted strictly to Super Admins.
+ * Allows role: 'super_admin'
  */
 const SuperAdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -22,12 +22,9 @@ const SuperAdminRoute = ({ children }) => {
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  // Allowed roles: super_admin, admin, moderator
-  const isAllowed =
-    role === "super_admin" || role === "admin" || role === "moderator";
-
-  if (!isAllowed) {
-    return <Navigate to="/dashboard" replace />;
+  // Strict super_admin check
+  if (role !== "super_admin") {
+    return <Navigate to="/forbidden" state={{ from: location }} replace />;
   }
 
   return <Suspense fallback={<DashboardSkeleton />}>{children}</Suspense>;

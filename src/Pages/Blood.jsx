@@ -63,14 +63,28 @@ const Blood = () => {
     );
   };
 
-  // Debounce search query input
+  // Debounce search query input and sync to URL
   useEffect(() => {
+    if (search === debouncedSearch) return;
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
       setPage(1);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (search.trim()) {
+            next.set("search", search.trim());
+          } else {
+            next.delete("search");
+          }
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
     }, 400);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch, setSearchParams]);
 
   const { data, isLoading } = useQuery({
     queryKey: [
@@ -115,11 +129,14 @@ const Blood = () => {
       {/* Page Header & SEO Metadata */}
       <BloodHeader totalDonors={totalDonors} isLoading={isLoading} />
 
-      {/* TabFilter: Blood Group Pills & Add Action Button */}
+      {/* TabFilter: Blood Group Pills, Live Search & Add Action Button */}
       <TabFilter
         categories={BLOOD_GROUP_TABS}
         selectedCategory={bloodGroupFilter}
         setSelectedCategory={handleBloodGroupChange}
+        searchQuery={search}
+        setSearchQuery={setSearch}
+        searchPlaceholder="Search donors by name, address, phone..."
         activeColor="emerald"
         className="mb-6"
         rightContent={

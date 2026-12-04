@@ -1,12 +1,12 @@
 {
   "name": "rswa",
-  "homepage": "https://rswa.site/",
+  "homepage": "https://rswaa.vercel.app/",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-seo.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "preview": "vite preview"
