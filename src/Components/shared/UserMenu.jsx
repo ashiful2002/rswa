@@ -9,6 +9,7 @@ import {
   LogOut,
   Sun,
   Moon,
+  UserCircle,
 } from "lucide-react";
 import useAuth from "../../hooks/useAuth";
 import useUserRole from "../../hooks/useUserRole/UseUserRole";
@@ -31,7 +32,7 @@ const ROLE_STYLES = {
  */
 const UserMenu = ({ variant = "public", onAction = () => {} }) => {
   const { user, SignOutUser } = useAuth();
-  const { role } = useUserRole();
+  const { role, roleLoading } = useUserRole();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -66,9 +67,11 @@ const UserMenu = ({ variant = "public", onAction = () => {} }) => {
     user.displayName || user.email?.split("@")[0] || "RSWA Member";
   const initial = displayName.charAt(0).toUpperCase();
   const roleKey = role || "donor";
-  const roleLabel = role ? role.replace("_", " ") : "Donor";
-  const canAccessDashboard =
-    role === "super_admin" || role === "admin" || role === "moderator";
+  const roleLabel = roleLoading
+    ? "..."
+    : role
+      ? role.replace("_", " ")
+      : "Donor";
 
   const handleSignOut = async () => {
     setOpen(false);
@@ -76,7 +79,9 @@ const UserMenu = ({ variant = "public", onAction = () => {} }) => {
     try {
       await SignOutUser();
       if (variant === "dashboard") {
-        navigate("/signin");
+        navigate("/signin", { replace: true });
+      } else {
+        navigate("/", { replace: true });
       }
     } catch (err) {
       console.error("Sign out error:", err);
@@ -156,6 +161,14 @@ const UserMenu = ({ variant = "public", onAction = () => {} }) => {
 
           {/* Navigation Links */}
           <div className="p-1.5">
+            <Link
+              to="/dashboard/profile"
+              onClick={handleLinkClick}
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <UserCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <span>My Profile</span>
+            </Link>
             {variant === "dashboard" ? (
               <>
                 <Link
@@ -177,16 +190,14 @@ const UserMenu = ({ variant = "public", onAction = () => {} }) => {
               </>
             ) : (
               <>
-                {canAccessDashboard && (
-                  <Link
-                    to="/dashboard"
-                    onClick={handleLinkClick}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                  >
-                    <LayoutDashboard className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Dashboard</span>
-                  </Link>
-                )}
+                <Link
+                  to="/dashboard"
+                  onClick={handleLinkClick}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>Dashboard</span>
+                </Link>
                 <Link
                   to="/blood"
                   onClick={handleLinkClick}

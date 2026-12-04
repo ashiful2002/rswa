@@ -13,12 +13,15 @@ const AdminRoute = ({ children }) => {
     return <DashboardSkeleton />;
   }
 
-  const isAllowed =
-    Boolean(user) &&
-    (role === "super_admin" || role === "admin" || role === "moderator");
-
-  if (!user || !isAllowed) {
+  if (!user) {
     return <Navigate to="/signin" state={{ from: location }} replace />;
+  }
+
+  const isAllowed =
+    role === "super_admin" || role === "admin" || role === "moderator";
+
+  if (!isAllowed) {
+    return <Navigate to="/forbidden" state={{ from: location }} replace />;
   }
 
   return <Suspense fallback={<DashboardSkeleton />}>{children}</Suspense>;

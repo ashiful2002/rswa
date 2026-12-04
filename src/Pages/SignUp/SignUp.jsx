@@ -10,7 +10,12 @@ import useRedirect from "../../hooks/useRedirect";
 import { API_ENDPOINTS } from "../../config/api";
 
 const SignUp = () => {
-  const { signUp } = useAuth();
+  const {
+    signUp,
+    setUser,
+    setRole,
+    setLoading: setContextLoading,
+  } = useAuth();
   const { redirect } = useRedirect();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -43,6 +48,7 @@ const SignUp = () => {
       const res = await signUp(formData.email, formData.password);
       const user = res.user;
       const token = await user.getIdToken();
+      window.firebaseToken = token;
 
       const userData = {
         email: user.email?.toLowerCase(),
@@ -51,25 +57,33 @@ const SignUp = () => {
         role: "donor",
       };
 
+      let assignedRole = "donor";
       try {
-        await axios.post(API_ENDPOINTS.USERS, userData, {
+        const syncRes = await axios.post(API_ENDPOINTS.USERS, userData, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
+        assignedRole =
+          syncRes?.data?.data?.role || syncRes?.data?.role || "donor";
       } catch (syncErr) {
         console.error("MongoDB user sync failed during signup:", syncErr);
       }
 
+      setUser(user);
+      setRole(assignedRole);
+      setContextLoading(false);
+
       Swal.fire({
         icon: "success",
         title: "Account Created!",
-        text: "Welcome to RSWA Portal.",
+        text: "Welcome to your RSWA Donor Dashboard.",
         timer: 1500,
         showConfirmButton: false,
       });
-      redirect();
+      redirect(0, assignedRole);
     } catch (err) {
+      setContextLoading(false);
       console.error("Sign up error:", err);
       Swal.fire({
         icon: "error",

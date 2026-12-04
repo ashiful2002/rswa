@@ -15,6 +15,7 @@ import RootLayout from "./Layout/RootLayout/RootLayout.jsx";
 import ErrorPage from "./Pages/ErrorPage.jsx";
 import AdminRoute from "./Components/ProtectedRoutes/AdminRoute.jsx";
 import SuperAdminRoute from "./Components/ProtectedRoutes/SuperAdminRoute.jsx";
+import PrivateRoute from "./Components/ProtectedRoutes/privateRoute/PrivateRoute.jsx";
 import DashboardSkeleton from "./Components/Dashboard/DashboardSkeleton.jsx";
 import ThemeProvider from "./Context/ThemeProvider.jsx";
 import AuthProvider from "./Context/AuthProvider.jsx";
@@ -55,6 +56,12 @@ const DashboardLayout = lazy(
 );
 const DashboardStat = lazy(
   () => import("./Pages/Dashboard/DashBoardStat/DashboardStat.jsx"),
+);
+const DonorDashboardSwitch = lazy(
+  () => import("./Pages/Dashboard/Donor/DonorDashboardSwitch.jsx"),
+);
+const ProfilePage = lazy(
+  () => import("./Pages/Dashboard/Profile/ProfilePage.jsx"),
 );
 const DashboardBlood = lazy(
   () => import("./Pages/Dashboard/Blood/DashboardBlood.jsx"),
@@ -178,28 +185,44 @@ const router = createBrowserRouter([
     path: "/dashboard",
     element: (
       <Suspense fallback={<DashboardSkeleton />}>
-        <AdminRoute>
+        <PrivateRoute>
           <DashboardLayout />
-        </AdminRoute>
+        </PrivateRoute>
       </Suspense>
     ),
     errorElement: <ErrorPage />,
     children: [
       {
         index: true,
-        element: <DashboardStat />,
+        element: <DonorDashboardSwitch />,
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
       },
       {
         path: "manage-blood",
-        element: <DashboardBlood />,
+        element: (
+          <AdminRoute>
+            <DashboardBlood />
+          </AdminRoute>
+        ),
       },
       {
         path: "student-award",
-        element: <DashboardStudentAward />,
+        element: (
+          <AdminRoute>
+            <DashboardStudentAward />
+          </AdminRoute>
+        ),
       },
       {
         path: "projects",
-        element: <DashboardProjects />,
+        element: (
+          <AdminRoute>
+            <DashboardProjects />
+          </AdminRoute>
+        ),
       },
       {
         path: "users",
@@ -219,15 +242,27 @@ const router = createBrowserRouter([
       },
       {
         path: "birthday-card",
-        element: <BirthdayCardGenerator />,
+        element: (
+          <AdminRoute>
+            <BirthdayCardGenerator />
+          </AdminRoute>
+        ),
       },
       {
         path: "content",
-        element: <DashboardContent />,
+        element: (
+          <AdminRoute>
+            <DashboardContent />
+          </AdminRoute>
+        ),
       },
       {
         path: "marathon",
-        element: <DashboardMarathon />,
+        element: (
+          <AdminRoute>
+            <DashboardMarathon />
+          </AdminRoute>
+        ),
       },
     ],
   },

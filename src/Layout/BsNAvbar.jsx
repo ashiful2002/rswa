@@ -11,12 +11,8 @@ import ThemeToggle from "../Components/shared/ThemeToggle";
 import UserMenu from "../Components/shared/UserMenu";
 
 function BsNavbar() {
-  const { user, SignOutUser } = useAuth();
-  const { role } = useUserRole();
+  const { user, loading: authLoading } = useAuth();
   const [expanded, setExpanded] = useState(false);
-
-  const canAccessDashboard =
-    role === "super_admin" || role === "admin" || role === "moderator";
 
   const closeMenu = () => setExpanded(false);
 
@@ -75,7 +71,9 @@ function BsNavbar() {
 
           {/* User Auth Buttons / Profile & Theme Toggle */}
           <div className="flex items-center justify-end gap-2 pt-2 md:pt-0">
-            {user ? (
+            {authLoading ? (
+              <div className="h-9 w-28 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
+            ) : user ? (
               <UserMenu variant="public" onAction={closeMenu} />
             ) : (
               <>

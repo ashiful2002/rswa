@@ -14,6 +14,8 @@ import {
   UserCog,
   Mail,
   Calendar,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
 
 import useAxiosSecure from "../../hooks/useAxiosSecure/useAxiosSecure";
@@ -90,6 +92,55 @@ const DashboardUserManagement = () => {
       </div>
     );
   }
+
+  const handleProfileApproval = async (targetUser, newStatus) => {
+    const isApprove = newStatus === "approved";
+    const confirm = await Swal.fire({
+      title: isApprove ? "Approve Profile?" : "Reject Profile?",
+      html: `<div style="text-align:left;font-size:12px">
+        <p><strong>Name:</strong> ${targetUser.displayName || targetUser.name || "N/A"}</p>
+        <p><strong>Phone:</strong> ${targetUser.phone || "N/A"}</p>
+        <p><strong>Blood Group:</strong> ${targetUser.bloodGroup || "N/A"}</p>
+        <p><strong>SSC Batch:</strong> ${targetUser.sscBatch || "N/A"}</p>
+        <p><strong>Address:</strong> ${targetUser.presentAddress || "N/A"}</p>
+      </div>`,
+      icon: isApprove ? "question" : "warning",
+      showCancelButton: true,
+      confirmButtonColor: isApprove ? "#059669" : "#d97706",
+      confirmButtonText: isApprove ? "Yes, Approve" : "Yes, Reject",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    setUpdatingEmail(targetUser.email);
+    try {
+      await axiosSecure.patch(
+        `${API_ENDPOINTS.USERS}/${targetUser.email}/profile-status`,
+        { profileStatus: newStatus },
+      );
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.email === targetUser.email
+            ? { ...u, profileStatus: newStatus }
+            : u,
+        ),
+      );
+      Swal.fire({
+        icon: "success",
+        title: isApprove ? "Profile Approved" : "Profile Rejected",
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to update profile status.",
+        "error",
+      );
+    } finally {
+      setUpdatingEmail(null);
+    }
+  };
 
   const handleRoleChange = async (targetUser, newRole) => {
     if (!isAuthorized) {
@@ -291,13 +342,14 @@ const DashboardUserManagement = () => {
       </div>
 
       {/* User Management Table */}
-      <div className="shadow-xs overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+      <div className="shadow-xs overflow-hidden rounded-2xl border border-slate-200 bg-card dark:border-slate-800 dark:!bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3.5">User Identity</th>
                 <th className="px-4 py-3.5">Email</th>
+                <th className="px-4 py-3.5">Profile Status</th>
                 <th className="px-4 py-3.5">Assigned Role</th>
                 <th className="px-4 py-3.5">Registered Date</th>
                 <th className="px-4 py-3.5 text-right">
@@ -308,7 +360,7 @@ const DashboardUserManagement = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="py-12 text-center text-slate-400">
+                  <td colSpan="6" className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center gap-2">
                       <RefreshCw className="h-6 w-6 animate-spin text-emerald-500" />
                       <span>Fetching registered users...</span>
@@ -317,7 +369,7 @@ const DashboardUserManagement = () => {
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="py-12 text-center text-slate-400">
+                  <td colSpan="6" className="py-12 text-center text-slate-400">
                     No users found matching your search.
                   </td>
                 </tr>
@@ -353,6 +405,57 @@ const DashboardUserManagement = () => {
                       <div className="flex items-center gap-1.5">
                         <Mail className="h-3.5 w-3.5 text-slate-400" />
                         <span>{u.email}</span>
+                      </div>
+                    </td>
+
+                    {/* Profile Status & Approval */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${
+                            u.profileStatus === "approved"
+                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : u.profileStatus === "pending"
+                                ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                                : u.profileStatus === "rejected"
+                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                  : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                          }`}
+                        >
+                          {u.profileStatus || "incomplete"}
+                        </span>
+                        {isAuthorized &&
+                          u.profileStatus &&
+                          u.profileStatus !== "incomplete" && (
+                            <div className="flex items-center gap-1">
+                              {u.profileStatus !== "approved" && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleProfileApproval(u, "approved")
+                                  }
+                                  disabled={updatingEmail === u.email}
+                                  className="rounded p-1 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/50"
+                                  title="Review & Approve Profile"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              {u.profileStatus !== "rejected" && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleProfileApproval(u, "rejected")
+                                  }
+                                  disabled={updatingEmail === u.email}
+                                  className="rounded p-1 text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/50"
+                                  title="Reject Profile"
+                                >
+                                  <XCircle className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          )}
                       </div>
                     </td>
 

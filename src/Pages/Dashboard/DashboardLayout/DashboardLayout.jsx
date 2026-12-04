@@ -27,62 +27,75 @@ const DashboardLayout = () => {
   const { role } = useUserRole();
   const location = useLocation();
 
-  const navigationItems = [
-    {
-      path: "/dashboard",
-      label: "Statistics",
-      icon: BarChart3,
-      end: true,
-    },
-    {
-      path: "/dashboard/manage-blood",
-      label: "Manage Blood",
-      icon: Droplet,
-    },
-    {
-      path: "/dashboard/student-award",
-      label: "Student Award",
-      icon: GraduationCap,
-    },
-    {
-      path: "/dashboard/marathon",
-      label: "Mini Marathon",
-      icon: Flag,
-    },
-    {
-      path: "/dashboard/projects",
-      label: "Manage Projects",
-      icon: FolderKanban,
-    },
-    ...(role === "super_admin" || role === "admin" || role === "moderator"
-      ? [
-          {
-            path: "/dashboard/birthday-card",
-            label: "Birthday Card",
-            icon: FileText,
-          },
-        ]
-      : []),
-    ...(role === "super_admin"
-      ? [
-          {
-            path: "/dashboard/committee",
-            label: "Committee",
-            icon: Award,
-          },
-          {
-            path: "/dashboard/users",
-            label: "User Management",
-            icon: Users,
-          },
-        ]
-      : []),
-    {
-      path: "/dashboard/content",
-      label: "Content",
-      icon: FileText,
-    },
-  ];
+  const isStaff =
+    role === "super_admin" || role === "admin" || role === "moderator";
+
+  const navigationItems = isStaff
+    ? [
+        {
+          path: "/dashboard",
+          label: "Statistics",
+          icon: BarChart3,
+          end: true,
+        },
+        {
+          path: "/dashboard/manage-blood",
+          label: "Manage Blood",
+          icon: Droplet,
+        },
+        {
+          path: "/dashboard/student-award",
+          label: "Student Award",
+          icon: GraduationCap,
+        },
+        {
+          path: "/dashboard/marathon",
+          label: "Mini Marathon",
+          icon: Flag,
+        },
+        {
+          path: "/dashboard/projects",
+          label: "Manage Projects",
+          icon: FolderKanban,
+        },
+        {
+          path: "/dashboard/birthday-card",
+          label: "Birthday Card",
+          icon: FileText,
+        },
+        ...(role === "super_admin"
+          ? [
+              {
+                path: "/dashboard/committee",
+                label: "Committee",
+                icon: Award,
+              },
+              {
+                path: "/dashboard/users",
+                label: "User Management",
+                icon: Users,
+              },
+            ]
+          : []),
+        // {
+        //   path: "/dashboard/content",
+        //   label: "Content",
+        //   icon: FileText,
+        // },
+      ]
+    : [
+        {
+          path: "/dashboard",
+          label: "Overview",
+          icon: BarChart3,
+          end: true,
+        },
+        {
+          path: "/blood",
+          label: "Blood Bank",
+          icon: Droplet,
+        },
+      ];
 
   // Map route path to human title
   const getPageTitle = () => {
@@ -98,9 +111,10 @@ const DashboardLayout = () => {
     if (location.pathname === "/dashboard/committee")
       return "Executive Committee Management";
     if (location.pathname === "/dashboard/content") return "Content Management";
+    if (location.pathname === "/dashboard/profile") return "My Profile";
     if (location.pathname === "/dashboard/birthday-card")
       return "Birthday Photo Card Generator";
-    return "Dashboard Overview";
+    return isStaff ? "Dashboard Overview" : "Donor Dashboard";
   };
 
   const closeMobileSidebar = () => setIsMobileOpen(false);

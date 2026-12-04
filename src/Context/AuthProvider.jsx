@@ -38,10 +38,16 @@ const AuthProvider = ({ children }) => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const SignOutUser = () => {
+  const SignOutUser = async () => {
     setLoading(true);
-
-    return signOut(auth);
+    try {
+      await signOut(auth);
+      setUser(null);
+      setRole(null);
+      window.firebaseToken = null;
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -91,7 +97,7 @@ const AuthProvider = ({ children }) => {
           setRole(fetchedRole || "donor");
         } catch (error) {
           console.error("Failed to load user role:", error);
-          setRole(null);
+          setRole("donor");
         }
       } else {
         setRole(null);

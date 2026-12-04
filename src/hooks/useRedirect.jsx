@@ -1,6 +1,36 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import useUserRole from "./useUserRole/UseUserRole";
 
+const isStaffRole = (role) =>
+  role === "super_admin" || role === "admin" || role === "moderator";
+
+const resolveTargetPath = (fromPathname, activeRole) => {
+  const isStaff = isStaffRole(activeRole);
+  const defaultPath = "/dashboard";
+
+  let target = fromPathname;
+  if (target === "/birthday-card") {
+    target = "/dashboard/birthday-card";
+  }
+
+  // Prevent non-staff (donors) from being sent to staff-only sub-routes
+  if (target && target.startsWith("/dashboard/") && !isStaff) {
+    target = "/dashboard";
+  }
+
+  // Avoid redirecting back to auth/error pages
+  if (
+    !target ||
+    target === "/signin" ||
+    target === "/signup" ||
+    target === "/forbidden"
+  ) {
+    target = defaultPath;
+  }
+
+  return target;
+};
+
 const useRedirect = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -8,22 +38,7 @@ const useRedirect = () => {
 
   const redirect = (delay = 0, customRole) => {
     const activeRole = customRole || hookRole;
-    const isAdminOrStaff =
-      activeRole === "super_admin" ||
-      activeRole === "admin" ||
-      activeRole === "moderator";
-    const defaultPath = isAdminOrStaff ? "/dashboard" : "/";
-
-    let target = location.state?.from?.pathname;
-    if (target === "/birthday-card") {
-      target = "/dashboard/birthday-card";
-    }
-    if (target?.startsWith("/dashboard") && !isAdminOrStaff) {
-      target = "/";
-    }
-    if (!target) {
-      target = defaultPath;
-    }
+    const target = resolveTargetPath(location.state?.from?.pathname, activeRole);
 
     if (delay > 0) {
       setTimeout(() => navigate(target, { replace: true }), delay);
@@ -32,21 +47,7 @@ const useRedirect = () => {
     }
   };
 
-  const isAdminOrStaff =
-    hookRole === "super_admin" ||
-    hookRole === "admin" ||
-    hookRole === "moderator";
-  const defaultPath = isAdminOrStaff ? "/dashboard" : "/";
-  let from = location.state?.from?.pathname;
-  if (from === "/birthday-card") {
-    from = "/dashboard/birthday-card";
-  }
-  if (from?.startsWith("/dashboard") && !isAdminOrStaff) {
-    from = "/";
-  }
-  if (!from) {
-    from = defaultPath;
-  }
+  const from = resolveTargetPath(location.state?.from?.pathname, hookRole);
 
   return { from, redirect };
 };

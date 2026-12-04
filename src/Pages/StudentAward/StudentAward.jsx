@@ -65,11 +65,7 @@ const StudentAward = () => {
           <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl" />
           <div className="absolute -bottom-10 -left-10 h-48 w-48 rounded-full bg-teal-500/10 blur-3xl" />
 
-          <div className="relative z-10 space-y-4 text-center sm:text-left">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-4 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-md">
-              <Sparkles className="h-4 w-4 animate-pulse text-yellow-300" />
-              <span>শিক্ষা ও মেধা প্রজেক্ট</span>
-            </div>
+          <div className="relative z-10 space-y-4  sm:text-left">
             <h1 className="text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
               কৃতি শিক্ষার্থী সংবর্ধনা
             </h1>
@@ -187,14 +183,7 @@ const StudentAward = () => {
               </div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-emerald-200 p-4 dark:border-emerald-900/40 dark:bg-slate-900">
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                আপনি যদি রৌমারী উপজেলার হয়ে থাকেন এবং আপনি যদি ২০২৫–২৬ অথবা
-                ২০২৬–২৭ শিক্ষাবর্ষে দেশের যেকোনো পাবলিক বিশ্ববিদ্যালয়ে ভর্তির
-                সুযোগ পেয়ে থাকেন, তবে নিচের সক্রিয় লিঙ্কে ক্লিক করে ফর্মটি পূরণ
-                করুন।
-              </p>
-            </div>
+           
           </div>
         </div>
 

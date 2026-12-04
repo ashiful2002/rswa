@@ -150,8 +150,10 @@ const DashboardBlood = () => {
 
   // 2. Fetch paginated blood data with active filters
   const fetchBloodData = async ({ queryKey }) => {
-    const [, { search, page, limit, bloodGroup, sscBatch, sortField, sortOrder }] =
-      queryKey;
+    const [
+      ,
+      { search, page, limit, bloodGroup, sscBatch, sortField, sortOrder },
+    ] = queryKey;
     const params = {
       search,
       page,
@@ -294,17 +296,10 @@ const DashboardBlood = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
               Blood Donor Management
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-              <Heart className="h-3 w-3 fill-current" />
-              <span>RSWA Network</span>
-            </span>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Search, filter by SSC batch or blood group, and manage life-saving blood donors.
-          </p>
         </div>
 
         {/* Action Toolbar */}
@@ -312,12 +307,14 @@ const DashboardBlood = () => {
           <button
             type="button"
             onClick={() => refetch()}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200  px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="shadow-2xs flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
             title="Refresh list"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 text-slate-500 dark:text-slate-400 ${
-                isFetching ? "animate-spin text-emerald-600 dark:text-emerald-400" : ""
+                isFetching
+                  ? "animate-spin text-emerald-600 dark:text-emerald-400"
+                  : ""
               }`}
             />
             <span className="hidden sm:inline">Refresh</span>
@@ -325,7 +322,7 @@ const DashboardBlood = () => {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-emerald-700 active:scale-[0.98]"
+            className="shadow-2xs inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-700 active:scale-[0.98]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Home</span>
@@ -335,7 +332,9 @@ const DashboardBlood = () => {
 
       {/* Stats Summary Cards */}
       <BloodStatsSummary
-        totalDonors={allDonorsForBatches?.meta?.total || allDonorsList.length || 0}
+        totalDonors={
+          allDonorsForBatches?.meta?.total || allDonorsList.length || 0
+        }
         filteredCount={totalMatchingDonors}
         batchCount={existingSscBatches.length}
         activeFilterCount={activeFiltersCount}
