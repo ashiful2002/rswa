@@ -1,11 +1,11 @@
 import React from "react";
 import Section from "../../Components/shared/Section";
-import { Card, CardContent, CardHeader } from "../../components/ui/card";
+import { Card, CardContent, CardHeader } from "../../Components/ui/card";
 import {
   Avatar,
   AvatarImage,
   AvatarFallback,
-} from "../../components/ui/avatar";
+} from "../../Components/ui/avatar";
 import { Star } from "lucide-react";
 
 const TestimonialsSection = () => {

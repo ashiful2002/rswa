@@ -1,6 +1,6 @@
 import React from "react";
 import Section from "../../Components/shared/Section";
-import { Button } from "../../components/ui/button";
+import { Button } from "../../Components/ui/button";
 import { Heart, Gift, Users, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 

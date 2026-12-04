@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
   CardContent,
-} from "../../components/ui/card";
+} from "../../Components/ui/card";
 import {
   Table,
   TableHeader,
@@ -19,7 +19,7 @@ import {
   TableRow,
   TableHead,
   TableCell,
-} from "../../components/ui/table";
+} from "../../Components/ui/table";
 import { Phone } from "lucide-react";
 
 const BusTable = ({ title, logo, data }) => {

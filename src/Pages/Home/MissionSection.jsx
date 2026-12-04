@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "../../components/ui/card";
+} from "../../Components/ui/card";
 
 const MissionSection = () => {
   return (
