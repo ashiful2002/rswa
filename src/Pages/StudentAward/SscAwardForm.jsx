@@ -317,7 +317,7 @@ const SscAwardForm = () => {
               <InputField
                 id="presentCollege"
                 name="presentCollege"
-                label="Present College Name (বর্তমান অধ্যয়নরত কলেজের নাম - ঐচ্ছিক)"
+                label="Present College Name (বর্তমান অধ্যয়নরত কলেজের নাম - অপশনাল)"
                 value={formData.presentCollege}
                 onChange={handleChange}
                 placeholder="e.g. Dhaka College / Rowmari Govt. College"
