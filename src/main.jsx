@@ -75,6 +75,9 @@ const DashboardProjects = lazy(
 const DashboardUserManagement = lazy(
   () => import("./Pages/Dashboard/DashboardUserManagement.jsx"),
 );
+const AdminUserProfileView = lazy(
+  () => import("./Pages/Dashboard/AdminUserProfileView.jsx"),
+);
 const DashboardCommittee = lazy(
   () => import("./Pages/Dashboard/Committee/DashboardCommittee.jsx"),
 );
@@ -199,7 +202,11 @@ const router = createBrowserRouter([
       },
       {
         path: "profile",
-        element: <ProfilePage />,
+        element: <ProfilePage defaultTab="profile" />,
+      },
+      {
+        path: "bg-tracker",
+        element: <ProfilePage defaultTab="donation" />,
       },
       {
         path: "manage-blood",
@@ -230,6 +237,14 @@ const router = createBrowserRouter([
         element: (
           <SuperAdminRoute>
             <DashboardUserManagement />
+          </SuperAdminRoute>
+        ),
+      },
+      {
+        path: "users/:email",
+        element: (
+          <SuperAdminRoute>
+            <AdminUserProfileView />
           </SuperAdminRoute>
         ),
       },

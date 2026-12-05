@@ -319,14 +319,6 @@ const DashboardBlood = () => {
             />
             <span className="hidden sm:inline">Refresh</span>
           </button>
-
-          <Link
-            to="/"
-            className="shadow-2xs inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-700 active:scale-[0.98]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Home</span>
-          </Link>
         </div>
       </div>
 

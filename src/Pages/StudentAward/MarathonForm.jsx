@@ -651,7 +651,7 @@ const MarathonForm = () => {
               {isStudent && (
                 <InputField
                   label={
-                    isStudent ? "School / College" : "Designation / Occupation"
+                    isStudent ? "Academin Institution" : "Designation / Occupation"
                   }
                   name="institutionOrOccupation"
                   value={formData.institutionOrOccupation}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 import { API_ENDPOINTS } from "../../config/api";
 import useAuth from "../../hooks/useAuth";
@@ -16,6 +17,7 @@ import {
   Calendar,
   CheckCircle2,
   XCircle,
+  Eye,
 } from "lucide-react";
 
 import useAxiosSecure from "../../hooks/useAxiosSecure/useAxiosSecure";
@@ -408,11 +410,14 @@ const DashboardUserManagement = () => {
                             .toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-800 dark:text-slate-100">
+                          <Link
+                            to={`/dashboard/users/${encodeURIComponent(u.email)}`}
+                            className="font-bold text-slate-800 no-underline transition-colors hover:text-emerald-600 dark:text-slate-100 dark:hover:text-emerald-400"
+                          >
                             {u.displayName || u.name || "Signed-in User"}
-                          </p>
+                          </Link>
                           {u.email === user?.email && (
-                            <span className="inline-block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span className="ml-1.5 inline-block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                               (You)
                             </span>
                           )}
@@ -525,6 +530,13 @@ const DashboardUserManagement = () => {
                     {/* Actions / Role Control */}
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <Link
+                          to={`/dashboard/users/${encodeURIComponent(u.email)}`}
+                          className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400"
+                          title="View Full Profile"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Link>
                         {/* Role Switch Dropdown */}
                         {isAuthorized ? (
                           <select

@@ -67,6 +67,7 @@ const AuthProvider = ({ children }) => {
               currentUser.displayName || currentUser.email?.split("@")[0],
             name: currentUser.displayName || currentUser.email?.split("@")[0],
             photoURL: currentUser.photoURL,
+            phone: currentUser.phoneNumber || undefined,
             role: "donor",
           };
 

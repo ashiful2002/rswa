@@ -13,6 +13,8 @@ import {
   ChevronRight,
   Award,
   Flag,
+  User,
+  HeartHandshake,
 } from "lucide-react";
 import logo from "../../../assets/logo.png";
 import useAuth from "../../../hooks/useAuth";
@@ -91,9 +93,14 @@ const DashboardLayout = () => {
           end: true,
         },
         {
-          path: "/blood",
-          label: "Blood Bank",
-          icon: Droplet,
+          path: "/dashboard/profile",
+          label: "Profile",
+          icon: User,
+        },
+        {
+          path: "/dashboard/bg-tracker",
+          label: "BG Tracker",
+          icon: HeartHandshake,
         },
       ];
 
@@ -112,6 +119,8 @@ const DashboardLayout = () => {
       return "Executive Committee Management";
     if (location.pathname === "/dashboard/content") return "Content Management";
     if (location.pathname === "/dashboard/profile") return "My Profile";
+    if (location.pathname === "/dashboard/bg-tracker")
+      return "Blood Donation Tracker";
     if (location.pathname === "/dashboard/birthday-card")
       return "Birthday Photo Card Generator";
     return isStaff ? "Dashboard Overview" : "Donor Dashboard";

@@ -215,7 +215,7 @@ const NotablePersonalitiesSection = () => {
             </div>
 
             {/* Body */}
-            <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+            <div className="flex flex-1 flex-col gap-4 p32 sm:p-6">
               {/* Meta Info */}
               <div className="flex flex-wrap gap-2 text-[11px] text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 dark:bg-slate-800">

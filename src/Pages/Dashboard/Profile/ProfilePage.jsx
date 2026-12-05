@@ -8,7 +8,6 @@ import {
   GraduationCap,
   MapPin,
   Home,
-  Briefcase,
   CheckCircle2,
   Clock,
   XCircle,
@@ -130,7 +129,7 @@ const STATUS_CONFIG = {
   },
 };
 
-const ProfilePage = () => {
+const ProfilePage = ({ defaultTab = "profile" }) => {
   const { user } = useAuth();
   const axiosSecure = useAxiosSecure();
 
@@ -141,11 +140,14 @@ const ProfilePage = () => {
     sscBatch: "",
     presentAddress: "",
     permanentAddress: "",
-    occupation: "",
     showInBloodBank: true,
   });
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState("profile");
+  const [activeTab, setActiveTab] = useState(defaultTab);
+
+  useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
   const [avatarError, setAvatarError] = useState(false);
   const [savingDonation, setSavingDonation] = useState(false);
   const [donationForm, setDonationForm] = useState({
@@ -178,6 +180,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (profile || user) {
+      const initialPhone = profile?.phone || user?.phoneNumber || "";
       setFormData({
         displayName:
           profile?.displayName ||
@@ -185,16 +188,15 @@ const ProfilePage = () => {
           user?.displayName ||
           user?.email?.split("@")[0] ||
           "",
-        phone: profile?.phone || "",
+        phone: initialPhone,
         bloodGroup: normalizeBloodGroup(profile?.bloodGroup) || "",
         sscBatch: profile?.sscBatch || "",
         presentAddress: profile?.presentAddress || "",
         permanentAddress: profile?.permanentAddress || "",
-        occupation: profile?.occupation || "",
         showInBloodBank: profile?.showInBloodBank ?? true,
       });
       lastCheckedPhoneRef.current = profile?.phone || "";
-      phoneEditedRef.current = false;
+      phoneEditedRef.current = Boolean(!profile?.phone && user?.phoneNumber);
       setLookupStatus("idle");
       setDonationForm({
         donationCount: profile?.donationCount ?? 0,
@@ -284,7 +286,6 @@ const ProfilePage = () => {
           sscBatch: formData.sscBatch.trim(),
           presentAddress: formData.presentAddress.trim(),
           permanentAddress: formData.permanentAddress.trim(),
-          occupation: formData.occupation.trim(),
           showInBloodBank: formData.showInBloodBank,
         },
       );
@@ -571,16 +572,6 @@ const ProfilePage = () => {
             icon={GraduationCap}
           />
         </div>
-
-        <InputField
-          id="profile-occupation"
-          name="occupation"
-          label="Occupation / Institution"
-          value={formData.occupation}
-          onChange={handleChange}
-          placeholder="e.g. Student / Teacher / Engineer"
-          icon={Briefcase}
-        />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <InputField
