@@ -407,7 +407,7 @@ const STATUS_STYLES = {
 /* -------------------------------------------------------------------------- */
 
 const inputClasses =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 min-h-12 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white dark:placeholder:text-slate-400";
+  "w-full rounded-xl border border-slate-300   px-4 py-3 min-h-12 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white dark:placeholder:text-slate-400";
 
 const focusRing =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900";
@@ -422,7 +422,7 @@ const btnPrimaryCompact = btnPrimary
   .replace("min-h-12", "min-h-11")
   .replace("px-6 py-3 text-base", "px-4 py-2 text-sm");
 
-const btnSecondary = `${btnBase} ${focusRing} border border-slate-300 bg-white text-slate-800 shadow-[0_3px_0_0_#cbd5e1] hover:bg-slate-50 active:translate-y-[2px] active:shadow-[0_1px_0_0_#cbd5e1] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:shadow-[0_3px_0_0_#0f172a] dark:hover:bg-slate-700`;
+const btnSecondary = `${btnBase} ${focusRing} border border-slate-300   text-slate-800 shadow-[0_3px_0_0_#cbd5e1] hover:bg-slate-50 active:translate-y-[2px] active:shadow-[0_1px_0_0_#cbd5e1] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:shadow-[0_3px_0_0_#0f172a] dark:hover:bg-slate-700`;
 
 const PlainField = ({ id, label, hint, children }) => (
   <div>
@@ -1038,7 +1038,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
   }
 
   const cardClasses =
-    "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7";
+    "rounded-3xl border border-slate-200   p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7";
 
   const isNewMode = donationEntryMode === "new";
 
@@ -1065,7 +1065,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
               onClick={() => setActiveTab(id)}
               className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-[0.97] ${
                 activeTab === id
-                  ? "bg-white text-rose-700 shadow-sm dark:bg-slate-900 dark:text-rose-300"
+                  ? "  text-rose-700 shadow-sm dark:bg-slate-900 dark:text-rose-300"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
@@ -1304,7 +1304,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                    className={`inline-block h-5 w-5 rounded-full   shadow transition-transform ${
                       formData.showInBloodBank
                         ? "translate-x-6"
                         : "translate-x-1"
@@ -1315,7 +1315,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
             </div>
 
             {/* Sticky save bar */}
-            <div className="sticky bottom-0 z-10 -mx-1 flex justify-end rounded-2xl border border-slate-200 bg-white/85 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
+            <div className="sticky bottom-0 z-10 -mx-1 flex justify-end rounded-2xl border border-slate-200  /85 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
               <button
                 type="submit"
                 disabled={saving}
@@ -1537,14 +1537,14 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                       <button
                         type="button"
                         onClick={() => photoInputRef.current?.click()}
-                        className="rounded-lg px-2 py-1 text-xs font-semibold text-white hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="rounded-lg px-2 py-1 text-xs font-semibold text-white hover: /15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {t.photoChange}
                       </button>
                       <button
                         type="button"
                         onClick={clearSelectedPhoto}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-white hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-white hover: /15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                         {t.photoRemove}
@@ -1688,7 +1688,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                                 type="button"
                                 onClick={() => openEditDonationModal(item, idx)}
                                 aria-label={t.addPhoto}
-                                className="flex h-11 w-11 items-center justify-center rounded-xl text-rose-600 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-95 dark:text-rose-300 dark:hover:bg-slate-800"
+                                className="flex h-11 w-11 items-center justify-center rounded-xl text-rose-600 transition-colors hover:  focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-95 dark:text-rose-300 dark:hover:bg-slate-800"
                               >
                                 <ImagePlus
                                   className="h-5 w-5"
@@ -1700,7 +1700,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                               type="button"
                               onClick={() => openEditDonationModal(item, idx)}
                               aria-label={`${t.edit}: ${t.donationNo(nf.format(milestoneNum))}`}
-                              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-95 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:  hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-95 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                             >
                               <Pencil className="h-5 w-5" aria-hidden="true" />
                             </button>
@@ -1723,7 +1723,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                   <li className="relative">
                     <span
                       aria-hidden="true"
-                      className="absolute -left-[31px] top-4 h-3 w-3 rounded-full border-2 border-slate-300 bg-white ring-4 ring-white dark:border-slate-600 dark:bg-slate-900 dark:ring-slate-900"
+                      className="absolute -left-[31px] top-4 h-3 w-3 rounded-full border-2 border-slate-300   ring-4 ring-white dark:border-slate-600 dark:bg-slate-900 dark:ring-slate-900"
                     />
                     <p className="rounded-2xl border border-dashed border-slate-300 px-3 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
                       {t.unlisted(nf.format(unlistedDonations))}
@@ -1873,7 +1873,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-donation-title"
-            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:rounded-3xl"
+            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200   text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div

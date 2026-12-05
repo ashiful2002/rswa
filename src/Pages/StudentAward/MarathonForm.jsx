@@ -272,7 +272,7 @@ const MarathonForm = () => {
         </div> */}
 
         {/* Event Details Header Card */}
-        <div className="mb-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8">
+        <div className="mb-6 rounded-3xl border border-slate-200/70  /75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
               Season 2 • Organized by RSWA
@@ -384,7 +384,7 @@ const MarathonForm = () => {
 
         {/* Success Screen or Registration Form */}
         {submittedData ? (
-          <div className="rounded-3xl border border-emerald-500/20 bg-white/75 p-8 text-center shadow-sm backdrop-blur-md dark:border-emerald-500/15 dark:!bg-slate-900/65">
+          <div className="rounded-3xl border border-emerald-500/20  /75 p-8 text-center shadow-sm backdrop-blur-md dark:border-emerald-500/15 dark:!bg-slate-900/65">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
@@ -442,7 +442,7 @@ const MarathonForm = () => {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
+            className="space-y-6 rounded-3xl border border-slate-200/70  /75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
           >
             {/* Category Selection */}
             <div>

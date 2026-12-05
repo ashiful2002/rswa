@@ -258,11 +258,11 @@ const NotablePersonalitiesSection = () => {
           onClick={() => setSelectedPerson(null)}
         >
           <div
-            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl dark:border-slate-700/80 dark:!bg-slate-900 dark:text-slate-100 sm:rounded-3xl"
+            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200/90   text-slate-900 shadow-2xl dark:border-slate-700/80 dark:!bg-slate-900 dark:text-slate-100 sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Compact Fixed Modal Header */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:!bg-slate-900/95 sm:px-6 sm:py-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/80  /95 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:!bg-slate-900/95 sm:px-6 sm:py-4">
               <div className="flex min-w-0 items-center gap-3">
                 {selectedPerson.image ? (
                   <img

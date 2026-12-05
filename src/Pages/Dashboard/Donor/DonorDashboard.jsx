@@ -182,7 +182,7 @@ const DonorDashboard = () => {
                         </div>
                       ) : isCurrent ? (
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500 shadow-sm shadow-teal-500/25 ring-4 ring-teal-500/15">
-                          <span className="h-3.5 w-3.5 rounded-[4px] bg-white" />
+                          <span className="h-3.5 w-3.5 rounded-[4px]  " />
                         </div>
                       ) : (
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
@@ -239,7 +239,7 @@ const DonorDashboard = () => {
                         </div>
                       ) : isCurrent ? (
                         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500 shadow-sm shadow-teal-500/25 ring-4 ring-teal-500/15">
-                          <span className="h-4 w-4 rounded-[5px] bg-white" />
+                          <span className="h-4 w-4 rounded-[5px]  " />
                         </div>
                       ) : (
                         <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
