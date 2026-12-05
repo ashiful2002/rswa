@@ -48,7 +48,7 @@ const BLOOD_GROUP_OPTIONS = [
   "AB(-)ve",
 ];
 
-const MILESTONES = [1, 5, 10, 25, 50];
+const MILESTONES = [1, 5, 10, 15, 20, 25, 30];
 
 const normalizeBloodGroup = (raw) => {
   if (!raw) return "";
@@ -279,7 +279,8 @@ const T = {
         desc: "আপনার তথ্য পূরণ করে অনুমোদনের জন্য জমা দিন।",
       },
     },
-    completeness: (done, total) => `${total}টির মধ্যে ${done}টি তথ্য পূরণ হয়েছে`,
+    completeness: (done, total) =>
+      `${total}টির মধ্যে ${done}টি তথ্য পূরণ হয়েছে`,
     sectionContact: "যোগাযোগ",
     sectionBlood: "রক্তের গ্রুপ ও শিক্ষা",
     sectionAddress: "ঠিকানা",
@@ -321,26 +322,26 @@ const T = {
     eligibleOn: (d) => `${d} তারিখে আবার উপযুক্ত হবেন`,
     noDateYet: "কবে আবার রক্ত দিতে পারবেন তা দেখতে একটি তারিখ যোগ করুন",
     milestones: "মাইলফলক",
-    milestoneLabel: (n) => `${n}তম রক্তদান`,
-    addDonation: "রক্তদান যোগ করুন",
+    milestoneLabel: (n) => `${n} তম রক্তদান`,
+    addDonation: "রক্তদান এ্যাড করুন",
     addDonationDesc: "আপনি সদ্য যে রক্তদান করেছেন তা লিখে রাখুন।",
-    addOlder: "বরং আগের একটি রক্তদান যোগ করুন",
-    backToNew: "বরং নতুন রক্তদান যোগ করুন",
+    addOlder: "আগের একটি রক্তদান যোগ করুন",
+    backToNew: "নতুন রক্তদান যোগ করুন",
     olderDesc: "মোট সংখ্যা না বদলে তারিখটি আপনার তালিকায় সংরক্ষণ হবে।",
     serial: "রক্তদানের ক্রম",
     serialHint: (n) => `খালি রাখলে #${n} হবে`,
-    serialHintOlder: "ঐচ্ছিক, যেমন: ১০",
+    serialHintOlder: "অপশনাল, যেমন: ১০",
     date: "তারিখ",
-    note: "নোট (ঐচ্ছিক)",
-    notePh: "যেমন: হাসপাতাল বা শহর",
-    photo: "ছবি (ঐচ্ছিক)",
+    note: "নোট (অপশনাল)",
+    notePh: "চাইলে নোট লিখতে পারেন",
+    photo: "ছবি (অপশনাল)",
     photoDrop: "ছবি এখানে ছাড়ুন অথবা ট্যাপ করে বাছাই করুন",
     photoChange: "ছবি পরিবর্তন করুন",
     addPhoto: "ছবি যোগ করুন",
     photoRemove: "ছবি সরান",
     uploading: "ছবি আপলোড হচ্ছে…",
-    submitNew: "রক্তদান যোগ করুন",
-    submitOlder: "তারিখ সংরক্ষণ করুন",
+    submitNew: "Save",
+    submitOlder: "Save",
     addedTitle: "রক্তদান যোগ হয়েছে",
     addedText: "৪ মাস পর আবার উপযুক্ত হলে আপনাকে ইমেইলে জানানো হবে।",
     addedOlderTitle: "তারিখ সংরক্ষিত হয়েছে",
@@ -370,7 +371,7 @@ const T = {
     settingsLast: "সর্বশেষ রক্তদানের তারিখ",
     settingsReminder:
       "সর্বশেষ রক্তদানের ৪ মাস পর আবার উপযুক্ত হলে ইমেইলে রিমাইন্ডার পাঠান",
-    save: "সংরক্ষণ করুন",
+    save: "Save",
     saving: "সংরক্ষণ হচ্ছে…",
     settingsSavedTitle: "সংরক্ষিত হয়েছে",
     settingsSavedText: "আপনার রক্তদানের তথ্য হালনাগাদ হয়েছে।",
@@ -750,7 +751,9 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
     formData.presentAddress,
     formData.permanentAddress,
   ];
-  const completeDone = completenessFields.filter((v) => String(v).trim()).length;
+  const completeDone = completenessFields.filter((v) =>
+    String(v).trim(),
+  ).length;
   const completePercent = Math.round(
     (completeDone / completenessFields.length) * 100,
   );
@@ -1048,7 +1051,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
         <div
           role="tablist"
           aria-label="Profile sections"
-          className="flex w-full rounded-2xl bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:bg-slate-800"
+          className="flex w-full rounded-2xl bg-slate-100 p-1 dark:bg-slate-800 sm:inline-flex sm:w-auto"
         >
           {[
             { id: "profile", label: t.tabProfile, icon: User },
@@ -1060,7 +1063,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
               type="button"
               aria-selected={activeTab === id}
               onClick={() => setActiveTab(id)}
-              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-[0.97] ${
                 activeTab === id
                   ? "bg-white text-rose-700 shadow-sm dark:bg-slate-900 dark:text-rose-300"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -1132,7 +1135,12 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
 
             <div className="mt-4">
               <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
-                <span>{t.completeness(nf.format(completeDone), nf.format(completenessFields.length))}</span>
+                <span>
+                  {t.completeness(
+                    nf.format(completeDone),
+                    nf.format(completenessFields.length),
+                  )}
+                </span>
                 <span>{nf.format(completePercent)}%</span>
               </div>
               <div
@@ -1314,7 +1322,10 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                 className={`${btnPrimary} w-full sm:w-auto`}
               >
                 {saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Save className="h-4 w-4" aria-hidden="true" />
                 )}
@@ -1458,10 +1469,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
 
             <form onSubmit={handleLogNewDonation} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <PlainField
-                  id="new-donation-date"
-                  label={t.date}
-                >
+                <PlainField id="new-donation-date" label={t.date}>
                   <input
                     id="new-donation-date"
                     type="date"
@@ -1571,7 +1579,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                   onClick={() =>
                     setDonationEntryMode(isNewMode ? "backfill" : "new")
                   }
-                  className="text-left text-sm font-medium text-rose-700 underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:text-rose-300"
+                  className="text-left text-sm font-medium text-rose-700 underline underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:text-rose-300"
                 >
                   {isNewMode ? t.addOlder : t.backToNew}
                 </button>
@@ -1587,7 +1595,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                       aria-hidden="true"
                     />
                   ) : (
-                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <Save className="h-4 w-4" aria-hidden="true" />
                   )}
                   <span>
                     {uploadingPhoto
@@ -1618,7 +1626,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
             </div>
 
             {donationHistory.length > 0 || unlistedDonations > 0 ? (
-              <ol className="relative ml-3 space-y-4 border-l-2 border-rose-200 pl-6 dark:border-rose-900/60">
+              <ol className="relative space-y-4 border-l-2 border-rose-200 pl-6 dark:border-rose-900/60">
                 {donationHistory.map((item, idx) => {
                   const milestoneNum =
                     typeof item.serialNumber === "number" &&
@@ -1682,7 +1690,10 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                                 aria-label={t.addPhoto}
                                 className="flex h-11 w-11 items-center justify-center rounded-xl text-rose-600 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 active:scale-95 dark:text-rose-300 dark:hover:bg-slate-800"
                               >
-                                <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                                <ImagePlus
+                                  className="h-5 w-5"
+                                  aria-hidden="true"
+                                />
                               </button>
                             )}
                             <button
@@ -1862,10 +1873,13 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-donation-title"
-            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl sm:rounded-3xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
+            <div
+              className="flex justify-center pt-2 sm:hidden"
+              aria-hidden="true"
+            >
               <span className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
             </div>
 
@@ -1998,7 +2012,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                 )}
               </div>
 
-              <div className="flex flex-col-reverse gap-3 border-t border-slate-200/70 pt-4 sm:flex-row sm:justify-end dark:border-slate-800">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-200/70 pt-4 dark:border-slate-800 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={closeEditDonationModal}
