@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Calendar,
   MapPin,
@@ -113,7 +113,12 @@ const MarathonForm = () => {
   const maleRemaining = Math.max(0, maleSlotLimit - maleRegistered);
   const femaleRemaining = Math.max(0, femaleSlotLimit - femaleRegistered);
   const baseFee = summary?.registrationFee ?? 55;
-  const registrationFee = formData.category === "Advisor RSWA" ? 500 : baseFee;
+  const registrationFee =
+    formData.category === "Advisor RSWA"
+      ? 500
+      : formData.category === "General People"
+        ? 155
+        : baseFee;
 
   useEffect(() => {
     const trimmedPhone = formData.mobileNumber.trim();
