@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Upload, Loader2, Link2 } from "lucide-react";
 import { uploadToImgBB } from "../../../utils/uploadImage";
 import DatePicker from "../../../Components/shared/DatePicker";
@@ -18,11 +18,31 @@ const ProjectFormModal = ({
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
 
+  useEffect(() => {
+    setUploadError(null);
+    setIsUploading(false);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
+
+    const isImage =
+      file.type.startsWith("image/") || /\.hei[cf]$/i.test(file.name || "");
+    if (!isImage) {
+      setUploadError("Please select a valid image file (JPG, PNG, WebP, HEIC).");
+      inputEl.value = "";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError("Image size must be less than 10MB.");
+      inputEl.value = "";
+      return;
+    }
 
     setIsUploading(true);
     setUploadError(null);
@@ -35,6 +55,7 @@ const ProjectFormModal = ({
       setUploadError(err.message || "Failed to upload image to ImgBB");
     } finally {
       setIsUploading(false);
+      inputEl.value = "";
     }
   };
 
@@ -59,55 +80,62 @@ const ProjectFormModal = ({
         </div>
 
         <form onSubmit={onSubmit} className="mt-4 space-y-4 text-xs">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {/* Thumbnail Preview */}
-            {formData.thumbnail && (
-              <div className="relative mx-auto my-2 aspect-video w-56 overflow-hidden rounded border border-slate-200">
-                <img
-                  src={formData.thumbnail}
-                  alt="Thumbnail Preview"
-                  className="h-full w-full object-cover"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.style.display = "none";
-                  }}
-                />
-              </div>
-            )}
-            {/* File Upload Button */}
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-500 bg-emerald-50/50 px-4 py-2.5 font-semibold text-emerald-700 transition-all hover:bg-emerald-100 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70">
-              {isUploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Uploading to ImgBB...</span>
-                </>
-              ) : (
-                <>
-                  <Upload className="h-4 w-4" />
-                  <span>Upload Local File</span>
-                </>
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileUpload}
-                disabled={isUploading}
-                className="hidden"
-              />
+          {/* Thumbnail Upload & URL Input */}
+          <div className="space-y-2">
+            <label className="block font-semibold text-slate-700 dark:text-slate-300">
+              Thumbnail Image *
             </label>
 
-            {/* <span className="text-center text-xs text-slate-400 sm:text-left">
-              or enter direct URL below:
-            </span> */}
-          </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              {/* Thumbnail Preview */}
+              {formData.thumbnail && (
+                <div className="relative aspect-video w-48 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800">
+                  <img
+                    key={formData.thumbnail}
+                    src={formData.thumbnail}
+                    alt="Thumbnail Preview"
+                    className="h-full w-full object-cover"
+                    onLoad={(e) => {
+                      e.target.style.display = "";
+                    }}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
 
-          {uploadError && (
-            <p className="text-[11px] font-semibold text-red-500">
-              {uploadError}
-            </p>
-          )}
+              {/* File Upload Button */}
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-500 bg-emerald-50/50 px-4 py-2.5 font-semibold text-emerald-700 transition-all hover:bg-emerald-100 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70">
+                {isUploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Uploading to ImgBB...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4" />
+                    <span>Upload Local File</span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/*,.heic,.heif"
+                  onChange={handleFileUpload}
+                  disabled={isUploading}
+                  className="hidden"
+                />
+              </label>
+            </div>
 
-          {/* <input
+            {uploadError && (
+              <p className="text-[11px] font-semibold text-red-500">
+                {uploadError}
+              </p>
+            )}
+
+            <input
               type="url"
               required
               placeholder="https://i.ibb.co/..."
@@ -116,7 +144,8 @@ const ProjectFormModal = ({
                 setFormData({ ...formData, thumbnail: e.target.value })
               }
               className="w-full rounded-xl border border-slate-200 p-2.5 text-slate-800 outline-none focus:border-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
-            /> */}
+            />
+          </div>
 
           <div>
             <label className="mb-1 block font-semibold text-slate-700 dark:text-slate-300">
@@ -171,13 +200,6 @@ const ProjectFormModal = ({
                 ))}
               </select>
             </div>
-          </div>
-
-          {/* Thumbnail Upload & URL Input */}
-          <div className="space-y-2">
-            <label className="block font-semibold text-slate-700 dark:text-slate-300">
-              Thumbnail Image *
-            </label>
           </div>
 
           <div>

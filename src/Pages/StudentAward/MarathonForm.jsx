@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Calendar,
   MapPin,
@@ -75,6 +75,7 @@ const CATEGORIES = [
 const PAYMENT_METHODS = ["bKash", "Nagad"];
 
 const MarathonForm = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     category: "Student",
     mobileNumber: "",
@@ -247,19 +248,22 @@ const MarathonForm = () => {
         title="Victory Day Mini Marathon 2026 | Season 02 | RSWA"
         description="Register for RSWA Victory Day Mini Marathon 2026 | Season 02 (18 December 2026) at Tura Road, Rowmari. 5 KM Male & 2 KM Female race categories."
         keywords="RSWA Marathon, Victory Day Mini Marathon 2026, Season 02, Rowmari Marathon, RSWA Sports, Rowmari"
-        canonicalPath="/student-award/forms/marathon"
+        canonicalPath="/projects/forms/marathon"
       />
 
       <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6">
         {/* Back Link */}
         <div className="mb-4">
-          <Link
-            to="/student-award"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 no-underline hover:underline dark:text-emerald-400"
+          <button
+            type="button"
+            onClick={() =>
+              window.history.length > 1 ? navigate(-1) : navigate("/projects")
+            }
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Forms &amp; Events</span>
-          </Link>
+            <span>Back to Project</span>
+          </button>
         </div>
 
         {/* Banner Image */}

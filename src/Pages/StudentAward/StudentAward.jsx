@@ -18,7 +18,7 @@ const StudentAward = () => {
       title: "Victory Day Mini Marathon 2026 | Season 2",
       description:
         "গৌরবের ৫৫ বছর, দৌড়ে এগিয়ে যাই — ১৬ ডিসেম্বর ২০২৬, তুরা রোড, রৌমারী (৪.৫ কি.মি. পুরুষ ও ১.৬ কি.মি. মহিলা)।",
-      path: "/student-award/forms/marathon",
+      path: "/projects/forms/marathon",
       status: "active",
       badge: "সক্রিয় ইভেন্ট",
     },

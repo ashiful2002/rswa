@@ -116,6 +116,10 @@ const router = createBrowserRouter([
         element: <ProjectDetails />,
       },
       {
+        path: "/projects/forms/marathon",
+        element: <MarathonForm />,
+      },
+      {
         path: "/archives",
         element: <Projects />,
       },
@@ -145,7 +149,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/student-award/forms/marathon",
-        element: <MarathonForm />,
+        element: <Navigate to="/projects/forms/marathon" replace />,
       },
       {
         path: "/blood",
