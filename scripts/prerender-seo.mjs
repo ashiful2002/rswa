@@ -172,7 +172,7 @@ const buildSemanticFallback = (item) => {
   const navLinks = (item.links || [])
     .map((l) => `<li><a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></li>`)
     .join("");
-  return `<main style="max-width:960px;margin:2rem auto;padding:1rem;font-family:sans-serif"><h1>${escapeHtml(item.h1 || item.title)}</h1><p>${escapeHtml(item.description)}</p>${navLinks ? `<nav aria-label="Quick Links"><ul>${navLinks}</ul></nav>` : ""}</main>`;
+  return `<main style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"><h1>${escapeHtml(item.h1 || item.title)}</h1><p>${escapeHtml(item.description)}</p>${navLinks ? `<nav aria-label="Quick Links"><ul>${navLinks}</ul></nav>` : ""}</main>`;
 };
 
 const fetchProjectSlugs = async () => {
@@ -311,11 +311,15 @@ const renderRouteHtml = (baseHtml, item) => {
     );
   }
 
-  // Inject semantic fallback inside #root (React 18 createRoot replaces it on mount)
-  html = html.replace(
-    '<div id="root"></div>',
-    `<div id="root">${buildSemanticFallback(item)}</div>`,
-  );
+  // Inject semantic fallback inside #root while preserving the initial loader (React 18 createRoot replaces #root on mount)
+  if (html.includes("<!-- SEO_FALLBACK -->")) {
+    html = html.replace("<!-- SEO_FALLBACK -->", buildSemanticFallback(item));
+  } else {
+    html = html.replace(
+      '<div id="root"></div>',
+      `<div id="root">${buildSemanticFallback(item)}</div>`,
+    );
+  }
 
   return html;
 };

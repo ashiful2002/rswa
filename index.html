@@ -135,10 +135,92 @@
         ]
       }
     </script>
+    <style>
+      #rswa-initial-loader {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background-color: #f8fafc;
+        color: #0f172a;
+        font-family: "Poppins", "Roboto", system-ui, -apple-system, sans-serif;
+      }
+      html.dark #rswa-initial-loader {
+        background-color: #020617;
+        color: #f8fafc;
+      }
+      .rswa-loader-ring-wrap {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .rswa-loader-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        border: 3px solid rgba(16, 185, 129, 0.2);
+        border-top-color: #059669;
+        animation: rswa-spin 0.85s linear infinite;
+      }
+      html.dark .rswa-loader-ring {
+        border-color: rgba(52, 211, 153, 0.18);
+        border-top-color: #34d399;
+      }
+      .rswa-loader-logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 9999px;
+        object-fit: cover;
+      }
+      .rswa-loader-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        margin: 0;
+      }
+      .rswa-loader-sub {
+        font-size: 0.78rem;
+        color: #64748b;
+        margin: 0;
+      }
+      html.dark .rswa-loader-sub {
+        color: #94a3b8;
+      }
+      @keyframes rswa-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("rswa-theme");
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="rswa-initial-loader" role="status" aria-live="polite" aria-label="Loading RSWA">
+        <div class="rswa-loader-ring-wrap">
+          <div class="rswa-loader-ring"></div>
+          <img src="/favicon-64x64.png" alt="RSWA" class="rswa-loader-logo" width="36" height="36" />
+        </div>
+        <p class="rswa-loader-title">RSWA</p>
+        <p class="rswa-loader-sub">Loading...</p>
+      </div>
+      <!-- SEO_FALLBACK -->
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
