@@ -93,12 +93,7 @@ const ProjectDetails = () => {
     if (!project?.formLink) return null;
     const baseClass = `inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-700 active:scale-95 ${extraClassName}`;
     return isExternalFormLink ? (
-      <a
-        href={project.formLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={baseClass}
-      >
+      <a href={project.formLink} className={baseClass}>
         <span>Open Form</span>
         <ExternalLink className="h-4 w-4" />
       </a>

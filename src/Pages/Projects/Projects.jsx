@@ -107,7 +107,7 @@ const Projects = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <PageTitle
           title="RSWA Projects"
-          heading="Our Completed Initiatives & Impact"
+          heading="Our  Initiatives & Impact"
           className="bg-emerald-700"
         />
 
@@ -121,22 +121,27 @@ const Projects = () => {
 
         {/* Upcoming Events Section (shown only when upcoming events exist) */}
         {upcomingProjects.length > 0 && (
-          <section className="mb-12 rounded-3xl border border-emerald-200/70 bg-emerald-50/40 p-5 dark:border-emerald-900/50 dark:bg-emerald-950/20 sm:p-6">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+          <section className="mb-10 rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-3.5 dark:border-emerald-900/50 dark:bg-emerald-950/20 sm:mb-12 sm:rounded-3xl sm:p-6">
+            <div className="mb-4 flex flex-col gap-2.5 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="flex items-start gap-2.5 sm:items-center">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
                   <CalendarClock className="h-5 w-5" />
                 </div>
-                <div>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-                    Upcoming Events
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2 sm:justify-start">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white sm:text-xl">
+                      Upcoming Events
+                    </h2>
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 sm:hidden">
+                      {upcomingProjects.length} Upcoming
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Join and participate in our upcoming initiatives
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+              <span className="hidden shrink-0 whitespace-nowrap rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 sm:inline-flex">
                 {upcomingProjects.length} Upcoming
               </span>
             </div>

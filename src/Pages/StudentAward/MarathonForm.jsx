@@ -259,7 +259,7 @@ const MarathonForm = () => {
             onClick={() =>
               window.history.length > 1 ? navigate(-1) : navigate("/projects")
             }
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/85 px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow-sm backdrop-blur-md transition-colors hover:bg-white dark:border-slate-700/70 dark:!bg-slate-900/80 dark:text-emerald-300 dark:hover:!bg-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Project</span>

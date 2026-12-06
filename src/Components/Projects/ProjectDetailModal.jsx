@@ -47,7 +47,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-8"
+          className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:!bg-slate-900 sm:p-8"
         >
           {/* Close Button */}
           <button
@@ -159,16 +159,6 @@ const ProjectDetailModal = ({ project, onClose }) => {
               {project.formLink && (
                 <a
                   href={project.formLink}
-                  target={
-                    /^https?:\/\//i.test(project.formLink)
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={
-                    /^https?:\/\//i.test(project.formLink)
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
                   className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-700 active:scale-95"
                 >
                   <span>Open Form</span>
