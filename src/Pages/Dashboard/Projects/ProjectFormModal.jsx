@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Upload, Loader2 } from "lucide-react";
+import { X, Upload, Loader2, Link2 } from "lucide-react";
 import { uploadToImgBB } from "../../../utils/uploadImage";
 import DatePicker from "../../../Components/shared/DatePicker";
 
@@ -206,6 +206,22 @@ const ProjectFormModal = ({
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
+              }
+              className="w-full rounded-xl border border-slate-200 p-2.5 text-slate-800 outline-none focus:border-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+              <Link2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Form Link (Optional)</span>
+            </label>
+            <input
+              type="text"
+              placeholder="https://forms.gle/... or /marathon"
+              value={formData.formLink || ""}
+              onChange={(e) =>
+                setFormData({ ...formData, formLink: e.target.value })
               }
               className="w-full rounded-xl border border-slate-200 p-2.5 text-slate-800 outline-none focus:border-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
             />

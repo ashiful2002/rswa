@@ -48,6 +48,7 @@ const MarathonForm = lazy(
 );
 const Signin = lazy(() => import("./Pages/SignIn/Signin.jsx"));
 const Projects = lazy(() => import("./Pages/Projects/Projects.jsx"));
+const ProjectDetails = lazy(() => import("./Pages/Projects/ProjectDetails.jsx"));
 const Forbidden = lazy(() => import("./Pages/Forbidden.jsx"));
 
 // Lazy-loaded Dashboard pages
@@ -112,7 +113,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/projects/:slug",
-        element: <Projects />,
+        element: <ProjectDetails />,
       },
       {
         path: "/archives",

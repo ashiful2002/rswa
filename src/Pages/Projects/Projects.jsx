@@ -1,25 +1,22 @@
 import { useEffect, useState, useCallback, lazy, Suspense } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_ENDPOINTS } from "../../config/api";
 import PageTitle from "../../Components/PageTitle";
 import SEO from "../../Components/shared/SEO";
-import { Tag } from "lucide-react";
+import { Tag, CalendarClock } from "lucide-react";
 import ProjectCardSkeleton from "../../Components/Projects/ProjectCardSkeleton";
 
 // Lazy loaded components for optimized bundle performance
 const TabFilter = lazy(() => import("../../Components/shared/TabFilter"));
 const ProjectCard = lazy(() => import("../../Components/Projects/ProjectCard"));
-const ProjectDetailModal = lazy(
-  () => import("../../Components/Projects/ProjectDetailModal"),
-);
 const Pagination = lazy(() => import("../../Components/shared/Pagination"));
 
 const Projects = () => {
-  const { slug } = useParams();
   const navigate = useNavigate();
 
   const [projects, setProjects] = useState([]);
+  const [upcomingProjects, setUpcomingProjects] = useState([]);
   const [meta, setMeta] = useState({
     page: 1,
     limit: 9,
@@ -31,23 +28,6 @@ const Projects = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedProject, setSelectedProject] = useState(null);
-
-  // If page was loaded directly with a /projects/:slug route, fetch that project automatically
-  useEffect(() => {
-    if (slug) {
-      axios
-        .get(`${API_ENDPOINTS.PROJECTS}/${slug}`)
-        .then((res) => {
-          if (res.data && res.data.data) {
-            setSelectedProject(res.data.data);
-          }
-        })
-        .catch((err) => {
-          console.error("Failed to load direct project by slug:", err);
-        });
-    }
-  }, [slug]);
 
   // Reset page to 1 whenever category or search query changes
   useEffect(() => {
@@ -87,18 +67,28 @@ const Projects = () => {
     fetchProjects();
   }, [fetchProjects]);
 
-  const handleSelectProject = (project) => {
-    setSelectedProject(project);
-    if (project?.slug) {
-      navigate(`/projects/${project.slug}`, { replace: false });
-    }
-  };
+  useEffect(() => {
+    let isMounted = true;
+    axios
+      .get(`${API_ENDPOINTS.PROJECTS}?status=Upcoming&limit=6`)
+      .then((res) => {
+        if (isMounted && Array.isArray(res.data?.data)) {
+          setUpcomingProjects(res.data.data);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load upcoming events:", err);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-  const handleCloseModal = () => {
-    setSelectedProject(null);
-    if (slug) {
-      navigate("/projects", { replace: true });
-    }
+  const handleSelectProject = (project) => {
+    if (!project) return;
+    navigate(`/projects/${project.slug || project._id}`, {
+      state: { project },
+    });
   };
 
   const handlePageChange = (newPage) => {
@@ -112,7 +102,7 @@ const Projects = () => {
         title="RSWA Projects & Initiatives | Rowmari Students Welfare Association"
         description="Explore RSWA's completed educational, health, relief, cultural, and environmental projects in Rowmari, Kurigram."
         keywords="RSWA projects, Rowmari Students Welfare Association initiatives, Rowmari social welfare, RSWA impact"
-        canonicalPath={slug ? `/projects/${slug}` : "/projects"}
+        canonicalPath="/projects"
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <PageTitle
@@ -128,6 +118,52 @@ const Projects = () => {
             and environmental projects across Rowmari.
           </p>
         </div>
+
+        {/* Upcoming Events Section (shown only when upcoming events exist) */}
+        {upcomingProjects.length > 0 && (
+          <section className="mb-12 rounded-3xl border border-emerald-200/70 bg-emerald-50/40 p-5 dark:border-emerald-900/50 dark:bg-emerald-950/20 sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                  <CalendarClock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+                    Upcoming Events
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Join and participate in our upcoming initiatives
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                {upcomingProjects.length} Upcoming
+              </span>
+            </div>
+
+            <Suspense
+              fallback={
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: Math.min(upcomingProjects.length, 3) }).map(
+                    (_, index) => (
+                      <ProjectCardSkeleton key={index} />
+                    ),
+                  )}
+                </div>
+              }
+            >
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {upcomingProjects.map((project) => (
+                  <ProjectCard
+                    key={project._id || project.slug}
+                    project={project}
+                    onSelect={handleSelectProject}
+                  />
+                ))}
+              </div>
+            </Suspense>
+          </section>
+        )}
 
         {/* Lazy Loaded Filter Controls */}
         <Suspense
@@ -200,14 +236,6 @@ const Projects = () => {
             />
           </Suspense>
         )}
-
-        {/* Lazy Loaded Detail Modal */}
-        <Suspense fallback={null}>
-          <ProjectDetailModal
-            project={selectedProject}
-            onClose={handleCloseModal}
-          />
-        </Suspense>
       </div>
     </div>
   );

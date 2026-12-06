@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Calendar, MapPin, ChevronRight } from "lucide-react";
+import { Calendar, MapPin, ChevronRight, ExternalLink } from "lucide-react";
 import { FaFacebook } from "react-icons/fa";
 import ProjectStatusBadge, {
   getCategoryBadgeClass,
@@ -127,6 +127,25 @@ const ProjectCard = ({ project, onSelect }) => {
               <span>View Details</span>
               <ChevronRight className="h-4 w-4" />
             </button>
+            {project.formLink && (
+              <a
+                href={project.formLink}
+                target={
+                  /^https?:\/\//i.test(project.formLink) ? "_blank" : undefined
+                }
+                rel={
+                  /^https?:\/\//i.test(project.formLink)
+                    ? "noopener noreferrer"
+                    : undefined
+                }
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-semibold text-white transition-all hover:bg-emerald-700 active:scale-95"
+                title="Open Form Link"
+              >
+                <span>Form</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
             <button
               onClick={handleFacebookShare}
               className="flex items-center justify-center rounded-xl bg-[#1877F2]/10 p-2.5 text-[#1877F2] transition-all hover:bg-[#1877F2] hover:text-white dark:bg-[#1877F2]/20"

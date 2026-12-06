@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar, MapPin, Users, Sparkles, X } from "lucide-react";
+import { Calendar, MapPin, Users, Sparkles, X, ExternalLink } from "lucide-react";
 import { FaFacebook } from "react-icons/fa";
 import ProjectStatusBadge, {
   getCategoryBadgeClass,
@@ -146,15 +146,36 @@ const ProjectDetailModal = ({ project, onClose }) => {
           </div>
 
           {/* Modal Footer */}
-          <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
-            <button
-              onClick={handleFacebookShare}
-              className="flex items-center gap-2 rounded-xl bg-[#1877F2] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition-all hover:bg-[#0d65d9] active:scale-95"
-              title="Share directly to Facebook Feed or Page"
-            >
-              <FaFacebook className="h-4 w-4" />
-              <span>Share on Facebook</span>
-            </button>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={handleFacebookShare}
+                className="flex items-center gap-2 rounded-xl bg-[#1877F2] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition-all hover:bg-[#0d65d9] active:scale-95"
+                title="Share directly to Facebook Feed or Page"
+              >
+                <FaFacebook className="h-4 w-4" />
+                <span>Share on Facebook</span>
+              </button>
+              {project.formLink && (
+                <a
+                  href={project.formLink}
+                  target={
+                    /^https?:\/\//i.test(project.formLink)
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel={
+                    /^https?:\/\//i.test(project.formLink)
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-all hover:bg-emerald-700 active:scale-95"
+                >
+                  <span>Open Form</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
             <button
               onClick={onClose}
               className="rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700"
