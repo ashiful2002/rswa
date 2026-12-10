@@ -4,7 +4,7 @@ import axios from "axios";
 import { API_ENDPOINTS } from "../../config/api";
 import PageTitle from "../../Components/PageTitle";
 import SEO from "../../Components/shared/SEO";
-import { Tag, CalendarClock } from "lucide-react";
+import { Tag, CalendarClock, Loader2 } from "lucide-react";
 import ProjectCardSkeleton from "../../Components/Projects/ProjectCardSkeleton";
 
 // Lazy loaded components for optimized bundle performance
@@ -17,6 +17,7 @@ const Projects = () => {
 
   const [projects, setProjects] = useState([]);
   const [upcomingProjects, setUpcomingProjects] = useState([]);
+  const [upcomingLoading, setUpcomingLoading] = useState(true);
   const [meta, setMeta] = useState({
     page: 1,
     limit: 9,
@@ -69,6 +70,7 @@ const Projects = () => {
 
   useEffect(() => {
     let isMounted = true;
+    setUpcomingLoading(true);
     axios
       .get(`${API_ENDPOINTS.PROJECTS}?status=Upcoming&limit=6`)
       .then((res) => {
@@ -78,6 +80,9 @@ const Projects = () => {
       })
       .catch((err) => {
         console.error("Failed to load upcoming events:", err);
+      })
+      .finally(() => {
+        if (isMounted) setUpcomingLoading(false);
       });
     return () => {
       isMounted = false;
@@ -99,15 +104,15 @@ const Projects = () => {
   return (
     <div className="min-h-screen bg-slate-50 py-8 transition-colors duration-200 dark:bg-slate-950">
       <SEO
-        title="RSWA Projects & Initiatives | Rowmari Students Welfare Association"
+        title="RSWA Project & Initiatives | Rowmari Students Welfare Association"
         description="Explore RSWA's completed educational, health, relief, cultural, and environmental projects in Rowmari, Kurigram."
-        keywords="RSWA projects, Rowmari Students Welfare Association initiatives, Rowmari social welfare, RSWA impact"
+        keywords="RSWA project, RSWA projects, Rowmari Students Welfare Association initiatives, Rowmari social welfare, RSWA impact"
         canonicalPath="/projects"
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <PageTitle
-          title="RSWA Projects"
-          heading="Our  Initiatives & Impact"
+          title="RSWA Project"
+          heading="Our Initiatives & Impact"
           className="bg-emerald-700"
         />
 
@@ -186,11 +191,17 @@ const Projects = () => {
         </Suspense>
 
         {/* States: Skeleton Loading / Error / Empty / Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 9 }).map((_, index) => (
-              <ProjectCardSkeleton key={index} />
-            ))}
+        {loading || upcomingLoading ? (
+          <div className="space-y-6">
+            <div className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-200/70 bg-emerald-50/50 py-3 text-xs font-semibold text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Loading project initiatives...</span>
+            </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <ProjectCardSkeleton key={index} />
+              ))}
+            </div>
           </div>
         ) : error ? (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400">

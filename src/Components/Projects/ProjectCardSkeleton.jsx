@@ -1,6 +1,6 @@
 const ProjectCardSkeleton = () => {
   return (
-    <div className="shadow-xs flex flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+    <div className="shadow-xs flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:!bg-slate-900">
       {/* Thumbnail Skeleton */}
       <div className="aspect-video w-full animate-pulse bg-slate-200 dark:bg-slate-800" />
 
@@ -24,9 +24,9 @@ const ProjectCardSkeleton = () => {
         </div>
 
         {/* Action Button Skeleton */}
-        <div className="flex items-center gap-2 pt-2">
-          <div className="h-10 flex-1 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
-          <div className="h-10 w-10 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+        <div className="flex flex-col gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div className="h-9 w-full animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+          <div className="h-9 w-full animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
         </div>
       </div>
     </div>

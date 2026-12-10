@@ -117,7 +117,7 @@ const ProjectDetails = () => {
           project?.summary ||
           "Explore social welfare, educational, relief, and community projects by Rowmari Students Welfare Association (RSWA)."
         }
-        image={project?.thumbnail}
+        ogImage={project?.thumbnail}
         canonicalPath={`/projects/${slug}`}
       />
 

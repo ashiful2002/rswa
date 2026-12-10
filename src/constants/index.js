@@ -46,7 +46,7 @@ export const navigation = [
   // },
   {
     id: "7",
-    title: "Our projects",
+    title: "Projects",
     url: "/projects",
   },
   {
