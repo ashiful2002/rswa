@@ -1105,12 +1105,14 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                 <p className="truncate text-sm text-slate-600 dark:text-slate-400">
                   {user?.email}
                 </p>
+                {/* Profile verification badge disabled for now
                 <span
                   className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyle.pill}`}
                 >
                   <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   {statusText.label}
                 </span>
+                */}
               </div>
 
               <div
@@ -1129,9 +1131,11 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
               </div>
             </div>
 
+            {/* Profile verification description disabled for now
             <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
               {statusText.desc}
             </p>
+            */}
 
             <div className="mt-4">
               <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">

@@ -73,7 +73,7 @@ const CATEGORIES = [
 ];
 
 const PAYMENT_METHODS = ["bKash", "Nagad"];
-const T_SHIRT_SIZES = ["S", "M", "L", "XL", "XXL"];
+const T_SHIRT_SIZES = ["S", "M", "L", "XL", "2XL", "3XL", "4XL"];
 
 const MarathonForm = () => {
   const navigate = useNavigate();
@@ -298,7 +298,8 @@ const MarathonForm = () => {
             Victory Day Mini Marathon 2026 | Season 02
           </h1>
           <p className="mt-1 text-sm font-semibold italic text-emerald-700 dark:text-emerald-400">
-            &ldquo;বিজয়ের উচ্ছ্বাসে, দৌড়ের ছন্দে, এগিয়ে চলার প্রত্যয়ে।&rdquo;
+            &ldquo;বিজয়ের উচ্ছ্বাসে, দৌড়ের ছন্দে, এগিয়ে চলার
+            প্রত্যয়ে।&rdquo;
           </p>
 
           <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium text-slate-600 dark:text-slate-300 sm:text-sm">
@@ -330,7 +331,9 @@ const MarathonForm = () => {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Flag className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  <span>Starting Point: Bholamor (Shapla Chattar), Rowmari</span>
+                  <span>
+                    Starting Point: Bholamor (Shapla Chattar), Rowmari
+                  </span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
@@ -357,7 +360,9 @@ const MarathonForm = () => {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Flag className="h-3.5 w-3.5 shrink-0 text-rose-500" />
-                  <span>Starting Point: Bholamor (Shapla Chattar), Rowmari</span>
+                  <span>
+                    Starting Point: Bholamor (Shapla Chattar), Rowmari
+                  </span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5 shrink-0 text-rose-500" />
@@ -470,7 +475,7 @@ const MarathonForm = () => {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="/75 space-y-6 rounded-3xl border bg-white/75 border-slate-200/70 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
+            className="/75 space-y-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
           >
             {/* Category Selection */}
             <div>

@@ -107,10 +107,12 @@ const DonorDashboard = () => {
               <h1 className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                 {displayName}
               </h1>
+              {/* Verification badge disabled for now
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                 <CheckCircle2 className="h-3 w-3" />
                 {isApproved ? "Verified" : "Member"}
               </span>
+              */}
             </div>
             {user?.email && (
               <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
@@ -138,7 +140,8 @@ const DonorDashboard = () => {
         </div>
       </div>
 
-      {/* Profile Completion Stepper */}
+      {/* Profile Completion / Verification Stepper disabled for now */}
+      {false && (
       <div className="rounded-3xl border border-slate-200/80 bg-card p-5 shadow-sm dark:border-slate-800 dark:!bg-slate-900 sm:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
           <div>
@@ -281,6 +284,7 @@ const DonorDashboard = () => {
           </>
         )}
       </div>
+      )}
     </div>
   );
 };
