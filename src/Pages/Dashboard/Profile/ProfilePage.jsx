@@ -26,12 +26,21 @@ import {
   Pencil,
   Award,
   Languages,
+  Download,
+  RefreshCw,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure/useAxiosSecure";
 import { API_ENDPOINTS } from "../../../config/api";
 import { InputField, SelectField } from "../../../Components/shared/FormFields";
 import { uploadToImgBB } from "../../../utils/uploadImage";
+import logo from "../../../assets/logo.png";
+import {
+  DONATION_TAGLINES,
+  exportCanvasToJpegFile,
+  loadImageForFrame,
+  renderDonationFrame,
+} from "./renderDonationFrame";
 
 /* -------------------------------------------------------------------------- */
 /*  Constants & helpers                                                       */
@@ -540,6 +549,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
     showInBloodBank: true,
   });
   const [saving, setSaving] = useState(false);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [showTrackerSettings, setShowTrackerSettings] = useState(false);
   const [savingDonation, setSavingDonation] = useState(false);
@@ -554,9 +564,16 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
   const [donationEntryMode, setDonationEntryMode] = useState("new"); // "new" | "backfill"
   const [newDonationPhotoFile, setNewDonationPhotoFile] = useState(null);
   const [newDonationPhotoPreview, setNewDonationPhotoPreview] = useState("");
+  const [loadedPhotoImg, setLoadedPhotoImg] = useState(null);
+  const [loadedLogoImg, setLoadedLogoImg] = useState(null);
+  const [selectedTagline, setSelectedTagline] = useState(DONATION_TAGLINES[0]);
+  const [isCustomTagline, setIsCustomTagline] = useState(false);
+  const [customTagline, setCustomTagline] = useState("");
+  const [convertingPhoto, setConvertingPhoto] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const photoInputRef = useRef(null);
+  const frameCanvasRef = useRef(null);
   const addFormRef = useRef(null);
   const [highlightAdd, setHighlightAdd] = useState(false);
   const [editingDonation, setEditingDonation] = useState(null);
@@ -716,6 +733,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
         },
       );
       await refetch();
+      setIsEditingProfile(false);
       Toast.fire({
         icon: "success",
         title: t.profileSavedTitle,
@@ -795,6 +813,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
         },
       );
       await refetch();
+      setIsEditingProfile(false);
       Toast.fire({
         icon: "success",
         title: t.settingsSavedTitle,
@@ -812,11 +831,113 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
     }
   };
 
-  const setNewPhoto = (file) => {
-    if (!file || !file.type?.startsWith("image/")) return;
+  const setNewPhoto = async (file) => {
+    if (!file) return;
+    const isImage =
+      file.type?.startsWith("image/") || /\.hei[cf]$/i.test(file.name || "");
+    if (!isImage) return;
+
+    let processedFile = file;
+    if (/image\/hei[cf]/i.test(file.type || "") || /\.hei[cf]$/i.test(file.name || "")) {
+      setConvertingPhoto(true);
+      try {
+        const heic2anyModule = await import("heic2any");
+        const heic2any = heic2anyModule.default || heic2anyModule;
+        const converted = await heic2any({
+          blob: file,
+          toType: "image/jpeg",
+          quality: 0.85,
+        });
+        const convertedBlob = Array.isArray(converted) ? converted[0] : converted;
+        const safeName = (file.name || "donation-photo.heic").replace(
+          /\.hei[cf]$/i,
+          ".jpg",
+        );
+        processedFile = new File([convertedBlob], safeName, {
+          type: "image/jpeg",
+        });
+      } catch (err) {
+        console.error("HEIC conversion error:", err);
+        Swal.fire({
+          icon: "error",
+          title: t.addErrTitle,
+          text: "Could not convert iPhone HEIC photo. Please try JPG or PNG.",
+          confirmButtonColor: "#e11d48",
+        });
+        setConvertingPhoto(false);
+        return;
+      } finally {
+        setConvertingPhoto(false);
+      }
+    }
+
     if (newDonationPhotoPreview) URL.revokeObjectURL(newDonationPhotoPreview);
-    setNewDonationPhotoFile(file);
-    setNewDonationPhotoPreview(URL.createObjectURL(file));
+    const previewUrl = URL.createObjectURL(processedFile);
+    setNewDonationPhotoFile(processedFile);
+    setNewDonationPhotoPreview(previewUrl);
+
+    const img = await loadImageForFrame(previewUrl);
+    setLoadedPhotoImg(img);
+  };
+
+  useEffect(() => {
+    let active = true;
+    loadImageForFrame(logo).then((img) => {
+      if (active) setLoadedLogoImg(img);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const resolvedFrameSerial = (() => {
+    const parsed = Number(newDonationSerial);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    return donationEntryMode === "new" ? totalDonations + 1 : "";
+  })();
+
+  const activeFrameTagline = isCustomTagline
+    ? customTagline.trim() || DONATION_TAGLINES[0]
+    : selectedTagline;
+
+  useEffect(() => {
+    if (!loadedPhotoImg || !frameCanvasRef.current) return;
+    let cancelled = false;
+
+    const draw = async () => {
+      if (document.fonts?.ready) {
+        await document.fonts.ready.catch(() => {});
+      }
+      if (cancelled || !frameCanvasRef.current) return;
+      renderDonationFrame(frameCanvasRef.current, {
+        photoImg: loadedPhotoImg,
+        logoImg: loadedLogoImg,
+        serialNumber: resolvedFrameSerial,
+        dateISO: newDonationDate,
+        tagline: activeFrameTagline,
+        maxSide: 1280,
+      });
+    };
+
+    draw();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    loadedPhotoImg,
+    loadedLogoImg,
+    resolvedFrameSerial,
+    newDonationDate,
+    activeFrameTagline,
+  ]);
+
+  const handleDownloadFramedPhoto = () => {
+    const canvas = frameCanvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `rswa-blood-donation-${resolvedFrameSerial || "frame"}.jpg`;
+    link.href = canvas.toDataURL("image/jpeg", 0.85);
+    link.click();
   };
 
   const handlePhotoSelect = (e) => setNewPhoto(e.target.files?.[0]);
@@ -829,6 +950,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
 
   const clearSelectedPhoto = () => {
     setNewDonationPhotoFile(null);
+    setLoadedPhotoImg(null);
     if (newDonationPhotoPreview) {
       URL.revokeObjectURL(newDonationPhotoPreview);
     }
@@ -847,7 +969,15 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
       let photoUrl;
       if (newDonationPhotoFile) {
         setUploadingPhoto(true);
-        photoUrl = await uploadToImgBB(newDonationPhotoFile);
+        let fileToUpload = newDonationPhotoFile;
+        if (frameCanvasRef.current && loadedPhotoImg) {
+          fileToUpload = await exportCanvasToJpegFile(
+            frameCanvasRef.current,
+            `rswa-blood-donation-${resolvedFrameSerial || "photo"}.jpg`,
+            0.72,
+          );
+        }
+        photoUrl = await uploadToImgBB(fileToUpload);
         setUploadingPhoto(false);
       }
 
@@ -877,6 +1007,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
       setNewDonationNote("");
       clearSelectedPhoto();
       await refetch();
+      setIsEditingProfile(false);
       Toast.fire({
         icon: "success",
         title: isNew ? t.addedTitle : t.addedOlderTitle,
@@ -922,6 +1053,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
         { donationHistory: nextHistory },
       );
       await refetch();
+      setIsEditingProfile(false);
       Toast.fire({ icon: "success", title: t.removedToast });
     } catch (err) {
       Swal.fire({
@@ -1005,6 +1137,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
       );
       closeEditDonationModal();
       await refetch();
+      setIsEditingProfile(false);
       Toast.fire({ icon: "success", title: t.updatedToast });
     } catch (err) {
       Swal.fire({
@@ -1090,33 +1223,25 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
         <>
           {/* Header card */}
           <section className={cardClasses}>
-            <div className="flex items-start gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               <div
                 aria-hidden="true"
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-xl font-bold text-white dark:bg-slate-700"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-base font-bold text-white dark:bg-slate-700 sm:h-16 sm:w-16 sm:text-xl"
               >
                 {getInitials(formData.displayName)}
               </div>
 
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-xl font-bold text-slate-900 dark:text-white">
+                <h2 className="truncate text-base font-bold text-slate-900 dark:text-white sm:text-xl">
                   {formData.displayName || t.fullNamePh}
                 </h2>
-                <p className="truncate text-sm text-slate-600 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
                   {user?.email}
                 </p>
-                {/* Profile verification badge disabled for now
-                <span
-                  className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyle.pill}`}
-                >
-                  <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {statusText.label}
-                </span>
-                */}
               </div>
 
               <div
-                className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full text-2xl font-black ${
+                className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full text-lg font-black sm:h-16 sm:w-16 sm:text-2xl ${
                   formData.bloodGroup
                     ? "bg-rose-600 text-white shadow-lg shadow-rose-600/25"
                     : "border-2 border-dashed border-slate-300 text-slate-400 dark:border-slate-700"
@@ -1126,7 +1251,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                 {formData.bloodGroup ? (
                   shortBloodGroup(formData.bloodGroup)
                 ) : (
-                  <Droplet className="h-6 w-6" aria-hidden="true" />
+                  <Droplet className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 )}
               </div>
             </div>
@@ -1164,7 +1289,126 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
             </div>
           </section>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {!isEditingProfile ? (
+            <section className={`${cardClasses} space-y-6`}>
+              <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    {lang === "bn" ? "প্রোফাইল তথ্য" : "Profile Information"}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {lang === "bn"
+                      ? "আপনার সংরক্ষিত ব্যক্তিগত ও রক্তদাতার তথ্য"
+                      : "Your saved personal and blood donor details"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingProfile(true)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-rose-700 sm:w-auto"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t.edit}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <User className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.fullName}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      {formData.displayName || "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.phone}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      {formData.phone || "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <Droplet className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.bloodGroup}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      {formData.bloodGroup || "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.sscBatch}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      {formData.sscBatch || "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.presentAddress}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      {formData.presentAddress || "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <Home className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.permanentAddress}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                      {formData.permanentAddress || "—"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {t.showInBloodBank}
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    formData.showInBloodBank
+                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      : "bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  {formData.showInBloodBank
+                    ? lang === "bn"
+                      ? "দৃশ্যমান"
+                      : "Visible"
+                    : lang === "bn"
+                      ? "লুকানো"
+                      : "Hidden"}
+                </span>
+              </div>
+            </section>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5">
             <div className={`${cardClasses} space-y-8`}>
               {/* Contact */}
               <fieldset className="space-y-4">
@@ -1308,7 +1552,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 rounded-full   shadow transition-transform ${
+                    className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
                       formData.showInBloodBank
                         ? "translate-x-6"
                         : "translate-x-1"
@@ -1319,7 +1563,15 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
             </div>
 
             {/* Sticky save bar */}
-            <div className="sticky bottom-0 z-10 -mx-1 flex justify-end rounded-2xl border border-slate-200  /85 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
+            <div className="sticky bottom-0 z-10 -mx-1 flex flex-col-reverse gap-2 rounded-2xl border border-slate-200 bg-white/85 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-slate-800 dark:!bg-slate-900/90 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => setIsEditingProfile(false)}
+                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:w-auto"
+              >
+                {t.cancel}
+              </button>
               <button
                 type="submit"
                 disabled={saving}
@@ -1337,6 +1589,7 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
               </button>
             </div>
           </form>
+          )}
         </>
       )}
 
@@ -1464,11 +1717,88 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
           >
             <div className="mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {t.addDonation}
+                {isNewMode
+                  ? lang === "bn"
+                    ? "নতুন রক্তদান এ্যাড করুন"
+                    : "Log a new donation"
+                  : lang === "bn"
+                    ? "পুরানো রক্তদান যোগ করুন"
+                    : "Add an older donation"}
               </h3>
               <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
                 {isNewMode ? t.addDonationDesc : t.olderDesc}
               </p>
+            </div>
+
+            {/* Segmented Mode Toggle */}
+            <div
+              role="tablist"
+              aria-label={t.addDonation}
+              className="mb-5 grid grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5 dark:border-slate-800 dark:bg-slate-800/60 sm:grid-cols-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isNewMode}
+                onClick={() => setDonationEntryMode("new")}
+                className={`rounded-xl px-3.5 py-2.5 text-left transition-all ${
+                  isNewMode
+                    ? "bg-white shadow-sm ring-1 ring-rose-500/30 dark:!bg-slate-900"
+                    : "text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:!bg-slate-900/50"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-xs font-bold ${
+                      isNewMode
+                        ? "text-rose-700 dark:text-rose-300"
+                        : "text-slate-700 dark:text-slate-200"
+                    }`}
+                  >
+                    {lang === "bn" ? "নতুন রক্তদান" : "New donation"}
+                  </span>
+                  {isNewMode && (
+                    <span className="h-2 w-2 rounded-full bg-rose-600 dark:bg-rose-400" />
+                  )}
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {lang === "bn"
+                    ? "মোট রক্তদান +১ বাড়বে"
+                    : "Adds +1 to total count"}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isNewMode}
+                onClick={() => setDonationEntryMode("backfill")}
+                className={`rounded-xl px-3.5 py-2.5 text-left transition-all ${
+                  !isNewMode
+                    ? "bg-white shadow-sm ring-1 ring-emerald-500/30 dark:!bg-slate-900"
+                    : "text-slate-600 hover:bg-white/60 dark:text-slate-300 dark:hover:!bg-slate-900/50"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-xs font-bold ${
+                      !isNewMode
+                        ? "text-emerald-700 dark:text-emerald-300"
+                        : "text-slate-700 dark:text-slate-200"
+                    }`}
+                  >
+                    {lang === "bn" ? "পুরানো রেকর্ড" : "Older record"}
+                  </span>
+                  {!isNewMode && (
+                    <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                  )}
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {lang === "bn"
+                    ? "মোট সংখ্যা অপরিবর্তিত থাকবে"
+                    : "Keeps total count unchanged"}
+                </p>
+              </button>
             </div>
 
             <form onSubmit={handleLogNewDonation} className="space-y-4">
@@ -1518,46 +1848,117 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                 />
               </PlainField>
 
-              {/* Photo drop zone */}
-              <div>
-                <span className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {t.photo}
+              {/* Photo & Live Frame Preview */}
+              <div className="space-y-3">
+                <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  {lang === "bn"
+                    ? "ছবি ও ফ্রেম প্রিভিউ (ঐচ্ছিক)"
+                    : "Photo & Frame Preview (Optional)"}
                 </span>
                 <input
                   ref={photoInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/*,.heic,.heif"
                   onChange={handlePhotoSelect}
                   className="hidden"
                 />
                 {newDonationPhotoPreview ? (
-                  <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
-                    <img
-                      src={newDonationPhotoPreview}
-                      alt=""
-                      className="h-44 w-full object-cover"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-slate-900/70 px-3 py-2 backdrop-blur-sm">
+                  <div className="space-y-3">
+                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 dark:border-slate-700 dark:bg-slate-800/60">
+                      <canvas
+                        ref={frameCanvasRef}
+                        className="mx-auto block max-h-[420px] w-auto max-w-full rounded-xl shadow-sm"
+                      />
+                    </div>
+
+                    {/* Action Buttons Below Preview */}
+                    <div className="flex flex-wrap items-center justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => photoInputRef.current?.click()}
-                        className="rounded-lg px-2 py-1 text-xs font-semibold text-white hover: /15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:!bg-slate-900 dark:text-slate-200 dark:hover:!bg-slate-800"
                       >
-                        {t.photoChange}
+                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{lang === "bn" ? "পরিবর্তন" : "Change"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDownloadFramedPhoto}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:!bg-slate-900 dark:text-slate-200 dark:hover:!bg-slate-800"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{lang === "bn" ? "ডাউনলোড" : "Download"}</span>
                       </button>
                       <button
                         type="button"
                         onClick={clearSelectedPhoto}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-white hover: /15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/60"
                       >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t.photoRemove}
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{lang === "bn" ? "সরান" : "Remove"}</span>
                       </button>
+                    </div>
+
+                    {/* Tagline Selector */}
+                    <div className="space-y-2 pt-1">
+                      <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                        {lang === "bn" ? "ট্যাগলাইন বেছে নিন" : "Choose Tagline"}
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {DONATION_TAGLINES.map((tagline) => {
+                          const active =
+                            !isCustomTagline && selectedTagline === tagline;
+                          return (
+                            <button
+                              key={tagline}
+                              type="button"
+                              onClick={() => {
+                                setIsCustomTagline(false);
+                                setSelectedTagline(tagline);
+                              }}
+                              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                                active
+                                  ? "bg-emerald-600 text-white shadow-sm"
+                                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                              }`}
+                            >
+                              {tagline}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => setIsCustomTagline(true)}
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                            isCustomTagline
+                              ? "bg-emerald-600 text-white shadow-sm"
+                              : "border border-dashed border-slate-300 bg-white text-slate-600 hover:border-emerald-500 hover:text-emerald-700 dark:border-slate-700 dark:!bg-slate-900 dark:text-slate-300"
+                          }`}
+                        >
+                          {lang === "bn" ? "+ কাস্টম লিখুন" : "+ Custom"}
+                        </button>
+                      </div>
+
+                      {isCustomTagline && (
+                        <input
+                          type="text"
+                          maxLength={60}
+                          value={customTagline}
+                          onChange={(e) => setCustomTagline(e.target.value)}
+                          placeholder={
+                            lang === "bn"
+                              ? "আপনার কাস্টম ট্যাগলাইন লিখুন..."
+                              : "Write your custom tagline..."
+                          }
+                          className={`${inputClasses} mt-2 border-emerald-500/70 focus:border-emerald-600`}
+                        />
+                      )}
                     </div>
                   </div>
                 ) : (
                   <button
                     type="button"
+                    disabled={convertingPhoto}
                     onClick={() => photoInputRef.current?.click()}
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -1565,28 +1966,29 @@ const ProfilePage = ({ defaultTab = "profile" }) => {
                     }}
                     onDragLeave={() => setDragOver(false)}
                     onDrop={handlePhotoDrop}
-                    className={`flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+                    className={`flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-60 ${
                       dragOver
                         ? "border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300"
                         : "border-slate-300 text-slate-600 hover:border-rose-400 hover:bg-rose-50/50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-rose-950/20"
                     }`}
                   >
-                    <ImagePlus className="h-6 w-6" aria-hidden="true" />
-                    {t.photoDrop}
+                    {convertingPhoto ? (
+                      <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <ImagePlus className="h-6 w-6" aria-hidden="true" />
+                    )}
+                    <span>
+                      {convertingPhoto
+                        ? lang === "bn"
+                          ? "ছবি প্রস্তুত হচ্ছে..."
+                          : "Preparing photo..."
+                        : t.photoDrop}
+                    </span>
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-col-reverse items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDonationEntryMode(isNewMode ? "backfill" : "new")
-                  }
-                  className="text-left text-sm font-medium text-rose-700 underline underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:text-rose-300"
-                >
-                  {isNewMode ? t.addOlder : t.backToNew}
-                </button>
+              <div className="flex justify-end pt-1">
 
                 <button
                   type="submit"
