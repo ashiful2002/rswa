@@ -164,11 +164,7 @@ const MarathonForm = () => {
 
     return () => clearTimeout(timer);
   }, [formData.mobileNumber]);
-  const paymentNumbers = summary?.paymentNumbers || {
-    bKash: "01700-000000",
-    Nagad: "01800-000000",
-    Rocket: "01900-000000",
-  };
+  const paymentNumbers = summary?.paymentNumbers || {};
 
   const handleChange = (e) => {
     const { name, value } = e.target;
