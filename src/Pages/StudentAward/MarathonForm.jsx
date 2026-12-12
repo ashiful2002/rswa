@@ -291,8 +291,43 @@ const MarathonForm = () => {
           />
         </div> */}
 
-        {/* Event Details Header Card */}
-        <div className="mb-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8">
+        {/* Closed State vs Event Details + Registration Form */}
+        {isRegistrationClosed && !submittedData ? (
+          <div className="my-6 rounded-3xl border border-amber-300/80 bg-white/85 p-8 text-center shadow-lg backdrop-blur-md dark:border-amber-700/60 dark:!bg-slate-900/80 sm:p-12">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400">
+              <Lock className="h-8 w-8" />
+            </div>
+            <h1 className="mt-5 text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">
+              This form is closed. Not accepting requests.
+            </h1>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Marathon registration has been closed by the administrator. New
+              submissions are currently disabled.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  window.history.length > 1
+                    ? navigate(-1)
+                    : navigate("/projects")
+                }
+                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700"
+              >
+                Back to Project
+              </button>
+              <Link
+                to="/"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 no-underline transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                Go Home
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Event Details Header Card */}
+            <div className="mb-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
               Season 02 • 2026–27 Executive Committee
@@ -481,23 +516,8 @@ const MarathonForm = () => {
             </div>
           </div>
         ) : (
-          <>
-            {isRegistrationClosed && (
-              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300/80 bg-amber-50/90 p-4 text-amber-900 shadow-sm backdrop-blur-md dark:border-amber-700/60 dark:!bg-amber-950/70 dark:text-amber-200">
-                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <div>
-                  <p className="text-sm font-bold">
-                    This form is closed. Not accepting requests.
-                  </p>
-                  <p className="mt-0.5 text-xs opacity-90">
-                    Marathon registration has been closed by the administrator.
-                    New submissions are currently disabled.
-                  </p>
-                </div>
-              </div>
-            )}
-            <form
-              onSubmit={handleSubmit}
+          <form
+            onSubmit={handleSubmit}
             className="/75 space-y-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
           >
             {/* Category Selection */}
@@ -876,6 +896,7 @@ const MarathonForm = () => {
                   : `Submit Registration (${registrationFee}৳)`}
             </button>
           </form>
+        )}
           </>
         )}
       </div>
