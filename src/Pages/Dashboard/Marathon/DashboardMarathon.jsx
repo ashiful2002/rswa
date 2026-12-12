@@ -17,6 +17,7 @@ import {
   Mail,
   Lock,
   Unlock,
+  ArrowUpDown,
 } from "lucide-react";
 import { API_ENDPOINTS } from "../../../config/api";
 import useAxiosSecure from "../../../hooks/useAxiosSecure/useAxiosSecure";
@@ -63,6 +64,7 @@ const DashboardMarathon = () => {
   const [genderFilter, setGenderFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("desc");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
@@ -107,6 +109,7 @@ const DashboardMarathon = () => {
         gender: genderFilter,
         category: categoryFilter,
         paymentStatus: statusFilter,
+        sortOrder,
         search: debouncedSearch,
         page,
         limit,
@@ -118,6 +121,7 @@ const DashboardMarathon = () => {
           gender: genderFilter,
           category: categoryFilter,
           paymentStatus: statusFilter,
+          sortOrder,
           search: debouncedSearch,
           page,
           limit,
@@ -200,7 +204,11 @@ const DashboardMarathon = () => {
       });
       await refetchSummary();
       setIsSettingsOpen(false);
-      Swal.fire("Saved!", "Marathon slot limits and payment settings updated.", "success");
+      Swal.fire(
+        "Saved!",
+        "Marathon slot limits and payment settings updated.",
+        "success",
+      );
     } catch (err) {
       Swal.fire(
         "Error",
@@ -285,7 +293,10 @@ const DashboardMarathon = () => {
           limit: 500,
         },
       });
-      const rows = res?.data?.data || [];
+      const rawRows = res?.data?.data || [];
+      const rows = [...rawRows].sort(
+        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+      );
 
       if (rows.length === 0) {
         Swal.fire({
@@ -346,15 +357,20 @@ const DashboardMarathon = () => {
 
       autoTable(doc, {
         startY: 32,
+        margin: { left: 14, right: 14 },
         theme: "striped",
+        styles: {
+          overflow: "linebreak",
+          cellPadding: 2.2,
+        },
         headStyles: {
           fillColor: [5, 150, 105],
           textColor: [255, 255, 255],
           fontStyle: "bold",
-          fontSize: 9,
+          fontSize: 8.5,
         },
         bodyStyles: {
-          fontSize: 8.5,
+          fontSize: 8,
           textColor: [30, 41, 59],
         },
         alternateRowStyles: {
@@ -366,8 +382,9 @@ const DashboardMarathon = () => {
             "Name",
             "Category",
             "Gender",
+            "T-Shirt",
             "Mobile",
-            "School / Occupation",
+            "Institute",
             "Method",
             "Sender",
             "TrxID",
@@ -379,6 +396,7 @@ const DashboardMarathon = () => {
           r.name || "",
           r.category || "",
           r.gender || "",
+          r.tShirtSize || "-",
           r.mobileNumber || "",
           r.institutionOrOccupation || "",
           r.paymentMethod || "",
@@ -387,16 +405,17 @@ const DashboardMarathon = () => {
           r.paymentStatus || "",
         ]),
         columnStyles: {
-          0: { cellWidth: 10 },
-          1: { cellWidth: 36 },
-          2: { cellWidth: 26 },
-          3: { cellWidth: 18 },
-          4: { cellWidth: 27 },
-          5: { cellWidth: 48 },
-          6: { cellWidth: 20 },
-          7: { cellWidth: 27 },
-          8: { cellWidth: 34 },
-          9: { cellWidth: 20 },
+          0: { cellWidth: 9 },
+          1: { cellWidth: 34 },
+          2: { cellWidth: 24 },
+          3: { cellWidth: 16 },
+          4: { cellWidth: 14, halign: "center" },
+          5: { cellWidth: 25 },
+          6: { cellWidth: 42 },
+          7: { cellWidth: 18 },
+          8: { cellWidth: 25 },
+          9: { cellWidth: 32 },
+          10: { cellWidth: 18 },
         },
         didDrawPage: (dataArg) => {
           const str = `Page ${doc.internal.getNumberOfPages()}`;
@@ -443,7 +462,8 @@ const DashboardMarathon = () => {
             <span>Victory Day Mini Marathon 2026</span>
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Verify TrxID payments, manage race categories, and upgrade Male/Female slot limits.
+            Verify TrxID payments, manage race categories, and upgrade
+            Male/Female slot limits.
           </p>
         </div>
 
@@ -457,7 +477,9 @@ const DashboardMarathon = () => {
             className="rounded-xl border border-slate-200 bg-card p-2.5 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:!bg-slate-900 dark:text-slate-300 dark:hover:!bg-slate-800"
             title="Refresh"
           >
-            <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+            />
           </button>
 
           <button
@@ -568,7 +590,9 @@ const DashboardMarathon = () => {
             <Clock className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
-            <span className="text-emerald-600 dark:text-emerald-400">{summary?.verifiedCount ?? 0}</span>{" "}
+            <span className="text-emerald-600 dark:text-emerald-400">
+              {summary?.verifiedCount ?? 0}
+            </span>{" "}
             <span className="text-sm font-semibold text-amber-500">
               / {summary?.pendingCount ?? 0} pending
             </span>
@@ -619,6 +643,19 @@ const DashboardMarathon = () => {
             <option value="verified">Verified</option>
             <option value="rejected">Rejected</option>
           </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
+              setPage(1);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:!bg-slate-800 dark:text-slate-200 dark:hover:!bg-slate-700"
+            title="Toggle registration sort order"
+          >
+            <ArrowUpDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span>{sortOrder === "desc" ? "Newest First" : "Oldest First"}</span>
+          </button>
         </div>
 
         <div className="relative w-full sm:w-72">
@@ -645,7 +682,8 @@ const DashboardMarathon = () => {
                 <th className="px-4 py-3">#</th>
                 <th className="px-4 py-3">Runner</th>
                 <th className="px-4 py-3">Category &amp; Gender</th>
-                <th className="px-4 py-3">School / Occupation</th>
+                <th className="px-4 py-3">T-Shirt</th>
+                <th className="px-4 py-3">Institute</th>
                 <th className="px-4 py-3">Payment &amp; TrxID</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Time</th>
@@ -655,13 +693,13 @@ const DashboardMarathon = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {isLoading ? (
                 <tr>
-                  <td colSpan="8" className="py-10 text-center text-slate-400">
+                  <td colSpan="9" className="py-10 text-center text-slate-400">
                     Loading marathon registrations...
                   </td>
                 </tr>
               ) : registrations.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="py-10 text-center text-slate-400">
+                  <td colSpan="9" className="py-10 text-center text-slate-400">
                     No marathon registrations found.
                   </td>
                 </tr>
@@ -693,11 +731,16 @@ const DashboardMarathon = () => {
                         </div>
                         <div className="text-[11px] text-slate-500">
                           {reg.gender === "Male"
-                            ? "Male (4.5 KM)"
-                            : "Female (1.6 KM)"}
+                            ? "Male (5 KM)"
+                            : "Female (2 KM)"}
                         </div>
                       </td>
-                      <td className="max-w-[180px] truncate px-4 py-3 text-slate-600 dark:text-slate-300">
+                      <td className="px-4 py-3">
+                        <span className="inline-flex min-w-[2rem] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          {reg.tShirtSize || "—"}
+                        </span>
+                      </td>
+                      <td className="max-w-[200px] truncate px-4 py-3 text-slate-600 dark:text-slate-300" title={reg.institutionOrOccupation}>
                         {reg.institutionOrOccupation}
                       </td>
                       <td className="px-4 py-3">
@@ -721,15 +764,17 @@ const DashboardMarathon = () => {
                           {reg.paymentStatus}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-[11px] text-slate-500">
+                      <td className="whitespace-nowrap px-4 py-3 text-[11px] text-slate-500">
                         {dateInfo.full}
                       </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1">
                           {reg.paymentStatus !== "verified" && (
                             <button
                               type="button"
-                              onClick={() => handleStatusChange(reg, "verified")}
+                              onClick={() =>
+                                handleStatusChange(reg, "verified")
+                              }
                               className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300"
                               title="Verify Payment"
                             >
@@ -739,7 +784,9 @@ const DashboardMarathon = () => {
                           {reg.paymentStatus !== "rejected" && (
                             <button
                               type="button"
-                              onClick={() => handleStatusChange(reg, "rejected")}
+                              onClick={() =>
+                                handleStatusChange(reg, "rejected")
+                              }
                               className="rounded-lg bg-amber-50 p-1.5 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300"
                               title="Reject Payment"
                             >
@@ -747,43 +794,51 @@ const DashboardMarathon = () => {
                             </button>
                           )}
                           {isSuperAdmin && (
-            <>
-              <button
-                type="button"
-                onClick={handleToggleRegistration}
-                disabled={togglingStatus}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
-                  (summary?.isOpen ?? true)
-                    ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-                }`}
-                title="Manually open or close the marathon registration form"
-              >
-                {(summary?.isOpen ?? true) ? (
-                  <>
-                    <Lock className="h-4 w-4" />
-                    <span>{togglingStatus ? "Updating..." : "Close Form"}</span>
-                  </>
-                ) : (
-                  <>
-                    <Unlock className="h-4 w-4" />
-                    <span>{togglingStatus ? "Updating..." : "Open Form"}</span>
-                  </>
-                )}
-              </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={handleToggleRegistration}
+                                disabled={togglingStatus}
+                                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                                  (summary?.isOpen ?? true)
+                                    ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                                    : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                                }`}
+                                title="Manually open or close the marathon registration form"
+                              >
+                                {(summary?.isOpen ?? true) ? (
+                                  <>
+                                    <Lock className="h-4 w-4" />
+                                    <span>
+                                      {togglingStatus
+                                        ? "Updating..."
+                                        : "Close Form"}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Unlock className="h-4 w-4" />
+                                    <span>
+                                      {togglingStatus
+                                        ? "Updating..."
+                                        : "Open Form"}
+                                    </span>
+                                  </>
+                                )}
+                              </button>
 
-              <button
-                type="button"
-                onClick={() => setIsEmailModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-              >
-                <Mail className="h-4 w-4" />
-                <span>Send Email</span>
-              </button>
-            </>
-          )}
+                              <button
+                                type="button"
+                                onClick={() => setIsEmailModalOpen(true)}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                              >
+                                <Mail className="h-4 w-4" />
+                                <span>Send Email</span>
+                              </button>
+                            </>
+                          )}
 
-          {canManageSettings && (
+                          {canManageSettings && (
                             <button
                               type="button"
                               onClick={() => handleDelete(reg)}
@@ -808,7 +863,7 @@ const DashboardMarathon = () => {
 
       {/* Slot & Payment Settings Modal */}
       {isSettingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+        <div className="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
           <form
             onSubmit={handleSaveSettings}
             className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200/80 bg-card p-6 shadow-xl dark:border-slate-800 dark:!bg-slate-900"
@@ -953,7 +1008,9 @@ const DashboardMarathon = () => {
             statusFilter !== "all" ? `Status: ${statusFilter}` : null,
             genderFilter !== "all" ? `Gender: ${genderFilter}` : null,
             categoryFilter !== "all" ? `Category: ${categoryFilter}` : null,
-            debouncedSearch.trim() ? `Search: "${debouncedSearch.trim()}"` : null,
+            debouncedSearch.trim()
+              ? `Search: "${debouncedSearch.trim()}"`
+              : null,
           ].filter(Boolean)}
           recipientCount={regResponse?.meta?.total ?? registrations.length}
           templates={[
