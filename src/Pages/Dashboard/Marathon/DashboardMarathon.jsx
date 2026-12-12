@@ -14,12 +14,16 @@ import {
   Trash2,
   FileDown,
   RefreshCw,
+  Mail,
+  Lock,
+  Unlock,
 } from "lucide-react";
 import { API_ENDPOINTS } from "../../../config/api";
 import useAxiosSecure from "../../../hooks/useAxiosSecure/useAxiosSecure";
 import useDebounce from "../../../hooks/useDebounce";
 import useUserRole from "../../../hooks/useUserRole/UseUserRole";
 import Pagination from "../../../Components/shared/Pagination";
+import EventEmailModal from "../../../Components/Dashboard/EventEmailModal";
 import { formatDonorDate } from "../../../utils/formatDonorDate";
 import logo from "../../../assets/logo.png";
 
@@ -54,6 +58,7 @@ const DashboardMarathon = () => {
   const axiosSecure = useAxiosSecure();
   const { role } = useUserRole();
   const canManageSettings = role === "super_admin" || role === "admin";
+  const isSuperAdmin = role === "super_admin";
 
   const [genderFilter, setGenderFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -72,8 +77,11 @@ const DashboardMarathon = () => {
     bKash: "",
     Nagad: "",
     Rocket: "",
+    isOpen: true,
   });
   const [savingSettings, setSavingSettings] = useState(false);
+  const [togglingStatus, setTogglingStatus] = useState(false);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
   const debouncedSearch = useDebounce(search, 400);
 
@@ -131,8 +139,48 @@ const DashboardMarathon = () => {
       bKash: summary?.paymentNumbers?.bKash || "",
       Nagad: summary?.paymentNumbers?.Nagad || "",
       Rocket: summary?.paymentNumbers?.Rocket || "",
+      isOpen: summary?.isOpen ?? true,
     });
     setIsSettingsOpen(true);
+  };
+
+  const handleToggleRegistration = async () => {
+    const currentlyOpen = summary?.isOpen ?? true;
+    const nextOpen = !currentlyOpen;
+    const confirm = await Swal.fire({
+      title: nextOpen ? "Open Registration?" : "Close Registration?",
+      text: nextOpen
+        ? "Runners will be able to submit new marathon registrations."
+        : "The marathon registration form will be closed for new submissions.",
+      icon: nextOpen ? "question" : "warning",
+      showCancelButton: true,
+      confirmButtonColor: nextOpen ? "#059669" : "#dc2626",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: nextOpen ? "Yes, Open Form" : "Yes, Close Form",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    setTogglingStatus(true);
+    try {
+      await axiosSecure.patch(`${API_ENDPOINTS.MARATHON}/settings`, {
+        isOpen: nextOpen,
+      });
+      await refetchSummary();
+      Swal.fire(
+        nextOpen ? "Opened!" : "Closed!",
+        `Marathon registration is now ${nextOpen ? "open" : "closed"}.`,
+        "success",
+      );
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to update registration status.",
+        "error",
+      );
+    } finally {
+      setTogglingStatus(false);
+    }
   };
 
   const handleSaveSettings = async (e) => {
@@ -148,6 +196,7 @@ const DashboardMarathon = () => {
           Nagad: settingsForm.Nagad,
           Rocket: settingsForm.Rocket,
         },
+        isOpen: settingsForm.isOpen,
       });
       await refetchSummary();
       setIsSettingsOpen(false);
@@ -421,6 +470,43 @@ const DashboardMarathon = () => {
             <span>{exportingPDF ? "Exporting..." : "Export PDF"}</span>
           </button>
 
+          {isSuperAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleRegistration}
+                disabled={togglingStatus}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                  (summary?.isOpen ?? true)
+                    ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                }`}
+                title="Manually open or close the marathon registration form"
+              >
+                {(summary?.isOpen ?? true) ? (
+                  <>
+                    <Lock className="h-4 w-4" />
+                    <span>{togglingStatus ? "Updating..." : "Close Form"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Unlock className="h-4 w-4" />
+                    <span>{togglingStatus ? "Updating..." : "Open Form"}</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsEmailModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+              >
+                <Mail className="h-4 w-4" />
+                <span>Send Email</span>
+              </button>
+            </>
+          )}
+
           {canManageSettings && (
             <button
               type="button"
@@ -660,7 +746,44 @@ const DashboardMarathon = () => {
                               <XCircle className="h-4 w-4" />
                             </button>
                           )}
-                          {canManageSettings && (
+                          {isSuperAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleRegistration}
+                disabled={togglingStatus}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                  (summary?.isOpen ?? true)
+                    ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                }`}
+                title="Manually open or close the marathon registration form"
+              >
+                {(summary?.isOpen ?? true) ? (
+                  <>
+                    <Lock className="h-4 w-4" />
+                    <span>{togglingStatus ? "Updating..." : "Close Form"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Unlock className="h-4 w-4" />
+                    <span>{togglingStatus ? "Updating..." : "Open Form"}</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsEmailModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+              >
+                <Mail className="h-4 w-4" />
+                <span>Send Email</span>
+              </button>
+            </>
+          )}
+
+          {canManageSettings && (
                             <button
                               type="button"
                               onClick={() => handleDelete(reg)}
@@ -812,6 +935,83 @@ const DashboardMarathon = () => {
             </div>
           </form>
         </div>
+      )}
+
+      {isSuperAdmin && (
+        <EventEmailModal
+          isOpen={isEmailModalOpen}
+          onClose={() => setIsEmailModalOpen(false)}
+          endpoint={`${API_ENDPOINTS.MARATHON}/send-email`}
+          eventTitle="Victory Day Mini Marathon 2026"
+          filters={{
+            status: statusFilter,
+            gender: genderFilter,
+            category: categoryFilter,
+            search: debouncedSearch,
+          }}
+          filterSummary={[
+            statusFilter !== "all" ? `Status: ${statusFilter}` : null,
+            genderFilter !== "all" ? `Gender: ${genderFilter}` : null,
+            categoryFilter !== "all" ? `Category: ${categoryFilter}` : null,
+            debouncedSearch.trim() ? `Search: "${debouncedSearch.trim()}"` : null,
+          ].filter(Boolean)}
+          recipientCount={regResponse?.meta?.total ?? registrations.length}
+          templates={[
+            {
+              id: "race-day-bib",
+              label: "Race Day & Bib Info",
+              subject:
+                "Your Bib & Race Details — Victory Day Mini Marathon 2026 ({{bibNumber}})",
+              message:
+                "Hi {{name}},\n\nYour registration for Victory Day Mini Marathon 2026 | Season 02 is confirmed!\n\nRunner Details:\n- Bib Number: {{bibNumber}}\n- Category: {{category}}\n- Race Category: {{gender}} ({{distance}})\n- T-Shirt Size: {{tShirtSize}}\n- Starting Time: {{startTime}} (18 December 2026)\n- Starting Point: {{location}}\n\nPlease arrive at least 30 minutes before your race start time.\n\nSee you at the starting line!",
+            },
+            {
+              id: "schedule-reminder",
+              label: "Schedule Reminder",
+              subject:
+                "Reminder: Victory Day Mini Marathon 2026 Starts at {{startTime}}",
+              message:
+                "Hi {{name}},\n\nThis is a friendly reminder for Victory Day Mini Marathon 2026 on 18 December 2026.\n\n- Your Bib Number: {{bibNumber}}\n- Race: {{distance}} ({{gender}})\n- Start Time: {{startTime}}\n- Location: {{location}}\n\nBest of luck!",
+            },
+          ]}
+          placeholders={[
+            { key: "name", label: "Name" },
+            { key: "bibNumber", label: "Bib Number" },
+            { key: "category", label: "Category" },
+            { key: "tShirtSize", label: "T-Shirt Size" },
+            { key: "gender", label: "Gender" },
+            { key: "distance", label: "Distance" },
+            { key: "startTime", label: "Start Time" },
+            { key: "location", label: "Location" },
+          ]}
+          sampleData={
+            registrations[0]
+              ? {
+                  name: registrations[0].name || "Runner Name",
+                  bibNumber: registrations[0].bibNumber || "RSWA-012",
+                  category: registrations[0].category || "Student",
+                  tShirtSize: registrations[0].tShirtSize || "L",
+                  gender: registrations[0].gender || "Male",
+                  distance:
+                    registrations[0].gender === "Female" ? "2 KM" : "5 KM",
+                  startTime:
+                    registrations[0].gender === "Female"
+                      ? "6:45 AM"
+                      : "6:30 AM",
+                  location: "Bholamor (Shapla Chattar), Tura Road, Rowmari",
+                }
+              : {
+                  name: "Sample Runner",
+                  bibNumber: "RSWA-012",
+                  category: "Student",
+                  tShirtSize: "L",
+                  gender: "Male",
+                  distance: "5 KM",
+                  startTime: "6:30 AM",
+                  location: "Bholamor (Shapla Chattar), Tura Road, Rowmari",
+                }
+          }
+        />
       )}
     </div>
   );

@@ -3,11 +3,13 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import Swal from "sweetalert2";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { GraduationCap, RefreshCw, Database, FileDown } from "lucide-react";
+import { GraduationCap, RefreshCw, Database, FileDown, Mail } from "lucide-react";
 import { API_ENDPOINTS } from "../../../config/api";
 import useDebounce from "../../../hooks/useDebounce";
 import useAxiosSecure from "../../../hooks/useAxiosSecure/useAxiosSecure";
+import useUserRole from "../../../hooks/useUserRole/UseUserRole";
 import SEO from "../../../Components/shared/SEO";
+import EventEmailModal from "../../../Components/Dashboard/EventEmailModal";
 import StudentAwardStatCards from "../../../Components/Dashboard/StudentAward/StudentAwardStatCards";
 import StudentAwardFilters from "../../../Components/Dashboard/StudentAward/StudentAwardFilters";
 import StudentAwardTable from "../../../Components/Dashboard/StudentAward/StudentAwardTable";
@@ -38,6 +40,8 @@ const loadAndCropLogo = (url) => {
 
 const DashboardStudentAward = () => {
   const axiosSecure = useAxiosSecure();
+  const { role } = useUserRole();
+  const isSuperAdmin = role === "super_admin";
   const [activeTab, setActiveTab] = useState("all"); // 'all' | 'admission' | 'hsc' | 'ssc'
   const [search, setSearch] = useState("");
   const [sessionFilter, setSessionFilter] = useState("");
@@ -47,6 +51,7 @@ const DashboardStudentAward = () => {
   const [limit] = useState(10);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [exportingPDF, setExportingPDF] = useState(false);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
   const debouncedSearch = useDebounce(search, 400);
 
@@ -385,6 +390,17 @@ const DashboardStudentAward = () => {
             <FileDown className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>{exportingPDF ? "Generating PDF..." : "Export PDF"}</span>
           </button>
+
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setIsEmailModalOpen(true)}
+              className="shadow-xs inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span>Send Email</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -468,6 +484,88 @@ const DashboardStudentAward = () => {
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}
       />
+
+      {isSuperAdmin && (
+        <EventEmailModal
+          isOpen={isEmailModalOpen}
+          onClose={() => setIsEmailModalOpen(false)}
+          endpoint={`${API_ENDPOINTS.STUDENT_AWARD}/send-email`}
+          eventTitle="RSWA Student Award"
+          filters={{
+            awardType: activeTab === "all" ? "" : activeTab,
+            session: sessionFilter,
+            search: debouncedSearch,
+          }}
+          filterSummary={[
+            activeTab !== "all" ? `Form: ${activeTab.toUpperCase()}` : null,
+            sessionFilter ? `Session/Year: ${sessionFilter}` : null,
+            debouncedSearch.trim() ? `Search: "${debouncedSearch.trim()}"` : null,
+          ].filter(Boolean)}
+          recipientCount={totalStudents}
+          templates={[
+            {
+              id: "award-ceremony-invite",
+              label: "Program & Venue Info",
+              subject:
+                "RSWA কৃতি শিক্ষার্থী সংবর্ধনা — Program Details for {{name}}",
+              message:
+                "Dear {{name}},\n\nCongratulations on your achievement! Your application for RSWA কৃতি শিক্ষার্থী সংবর্ধনা ({{formType}}) has been received.\n\nApplicant Summary:\n- Name: {{name}}\n- Category: {{formType}}\n- Institution: {{institution}}\n- Session / Year: {{session}}\n\nWe will share any further program schedule updates here.\n\nBest wishes!",
+            },
+            {
+              id: "schedule-update",
+              label: "Schedule Reminder",
+              subject: "Reminder: RSWA কৃতি শিক্ষার্থী সংবর্ধনা",
+              message:
+                "Dear {{name}},\n\nThis is a reminder regarding RSWA কৃতি শিক্ষার্থী সংবর্ধনা ({{formType}}).\n\nPlease bring your required documents and arrive on time.\n\nThank you!",
+            },
+          ]}
+          placeholders={[
+            { key: "name", label: "Name" },
+            { key: "nameBangla", label: "Bangla Name" },
+            { key: "formType", label: "Form Type" },
+            { key: "institution", label: "Institution" },
+            { key: "session", label: "Session/Year" },
+            { key: "phoneNumber", label: "Phone" },
+          ]}
+          sampleData={
+            students[0]
+              ? {
+                  name:
+                    students[0].nameEnglish ||
+                    students[0].nameBangla ||
+                    "Student Name",
+                  nameBangla: students[0].nameBangla || "",
+                  formType:
+                    students[0].awardType === "hsc"
+                      ? "HSC"
+                      : students[0].awardType === "ssc"
+                        ? "SSC"
+                        : "University Admission",
+                  institution:
+                    students[0].university ||
+                    students[0].presentCollege ||
+                    students[0].hscCollege ||
+                    students[0].instituteName ||
+                    students[0].sscSchool ||
+                    "Dhaka University",
+                  session:
+                    students[0].session ||
+                    students[0].hscPassingYear ||
+                    students[0].sscPassingYear ||
+                    "2025-26",
+                  phoneNumber: students[0].phoneNumber || "017XXXXXXXX",
+                }
+              : {
+                  name: "Sample Student",
+                  nameBangla: "নমুনা শিক্ষার্থী",
+                  formType: "University Admission",
+                  institution: "University of Dhaka",
+                  session: "2025-26",
+                  phoneNumber: "017XXXXXXXX",
+                }
+          }
+        />
+      )}
     </div>
   );
 };

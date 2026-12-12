@@ -24,6 +24,7 @@ import {
   Flag,
   Droplet,
   Loader2,
+  Lock,
 } from "lucide-react";
 import SEO from "../../Components/shared/SEO";
 import { API_ENDPOINTS } from "../../config/api";
@@ -182,6 +183,16 @@ const MarathonForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (summary?.isOpen === false) {
+      Swal.fire({
+        icon: "warning",
+        title: "Form Closed",
+        text: "This form is closed and is not accepting any new registrations.",
+        confirmButtonColor: "#dc2626",
+      });
+      return;
+    }
+
     if (
       !formData.name.trim() ||
       !formData.mobileNumber.trim() ||
@@ -239,6 +250,7 @@ const MarathonForm = () => {
   };
 
   const isStudent = formData.category === "Student";
+  const isRegistrationClosed = summary?.isOpen === false;
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-50 py-8 transition-colors duration-200 dark:bg-slate-950">
@@ -469,8 +481,23 @@ const MarathonForm = () => {
             </div>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit}
+          <>
+            {isRegistrationClosed && (
+              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300/80 bg-amber-50/90 p-4 text-amber-900 shadow-sm backdrop-blur-md dark:border-amber-700/60 dark:!bg-amber-950/70 dark:text-amber-200">
+                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div>
+                  <p className="text-sm font-bold">
+                    This form is closed. Not accepting requests.
+                  </p>
+                  <p className="mt-0.5 text-xs opacity-90">
+                    Marathon registration has been closed by the administrator.
+                    New submissions are currently disabled.
+                  </p>
+                </div>
+              </div>
+            )}
+            <form
+              onSubmit={handleSubmit}
             className="/75 space-y-6 rounded-3xl border border-slate-200/70 bg-white/75 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:!bg-slate-900/65 sm:p-8"
           >
             {/* Category Selection */}
@@ -839,14 +866,17 @@ const MarathonForm = () => {
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || isRegistrationClosed}
               className="w-full rounded-2xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading
-                ? "Submitting Registration..."
-                : `Submit Registration (${registrationFee}৳)`}
+              {isRegistrationClosed
+                ? "Registration Closed"
+                : loading
+                  ? "Submitting Registration..."
+                  : `Submit Registration (${registrationFee}৳)`}
             </button>
           </form>
+          </>
         )}
       </div>
     </div>
