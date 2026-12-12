@@ -50,8 +50,15 @@ const drawRoundedRectPath = (ctx, x, y, w, h, r) => {
   ctx.closePath();
 };
 
-const drawBloodDrop = (ctx, cx, topY, height) => {
-  const w = height * 0.72;
+const formatBloodGroupShort = (raw) => {
+  if (!raw) return "";
+  return String(raw)
+    .replace(/\(([+-])\)ve/i, "$1")
+    .trim();
+};
+
+const drawBloodDrop = (ctx, cx, topY, height, bloodGroupLabel = "") => {
+  const w = height * 0.78;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx, topY);
@@ -87,16 +94,39 @@ const drawBloodDrop = (ctx, cx, topY, height) => {
   ctx.shadowBlur = 0;
   ctx.beginPath();
   ctx.ellipse(
-    cx - w * 0.14,
-    topY + height * 0.62,
-    w * 0.09,
-    height * 0.14,
-    -0.25,
+    cx - w * 0.16,
+    topY + height * 0.46,
+    w * 0.07,
+    height * 0.1,
+    -0.3,
     0,
     Math.PI * 2,
   );
-  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.38)";
   ctx.fill();
+
+  if (bloodGroupLabel) {
+    const family = "'Poppins', 'Segoe UI', sans-serif";
+    const maxTextW = w * 0.74;
+    const maxSize = Math.max(10, Math.round(height * 0.34));
+    const minSize = 8;
+    const fontSize = fitFontSize(
+      ctx,
+      bloodGroupLabel,
+      maxSize,
+      minSize,
+      maxTextW,
+      "800",
+      family,
+    );
+    ctx.font = `800 ${fontSize}px ${family}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+    ctx.shadowBlur = 2;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(bloodGroupLabel, cx, topY + height * 0.69);
+  }
   ctx.restore();
 };
 
@@ -121,6 +151,7 @@ export const renderDonationFrame = (
     logoImg,
     serialNumber,
     dateISO,
+    bloodGroup = "",
     tagline = DONATION_TAGLINES[0],
     maxSide = 1280,
   },
@@ -297,11 +328,15 @@ export const renderDonationFrame = (
       ? "রোমারী স্টুডেন্টস ওয়েলফেয়ার অ্যাসোসিয়েশন (RSWA)"
       : "স্বেচ্ছায় রক্ত দিন, জীবন বাঁচান";
 
+  const bloodLabel = formatBloodGroupShort(bloodGroup);
   const maxTextW = width - innerInset * 2 - Math.round(minDim * 0.08);
   const mainMaxFont = Math.max(18, Math.round(minDim * 0.068));
   const mainMinFont = Math.max(12, Math.round(minDim * 0.032));
   const subFontSize = Math.max(11, Math.round(minDim * 0.03));
-  const dropH = Math.max(20, Math.round(minDim * 0.072));
+  const dropH = Math.max(
+    bloodLabel ? 30 : 20,
+    Math.round(minDim * (bloodLabel ? 0.098 : 0.072)),
+  );
 
   const bottomMargin = innerInset + Math.round(minDim * 0.042);
   const subY = height - bottomMargin;
@@ -317,7 +352,7 @@ export const renderDonationFrame = (
   const mainY = subY - subFontSize * 1.45;
   const dropTopY = mainY - mainSize * 1.1 - dropH;
 
-  drawBloodDrop(ctx, width / 2, dropTopY, dropH);
+  drawBloodDrop(ctx, width / 2, dropTopY, dropH, bloodLabel);
 
   ctx.save();
   ctx.textAlign = "center";
