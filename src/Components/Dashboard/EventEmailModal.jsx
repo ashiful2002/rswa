@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Mail,
   X,
@@ -9,6 +9,10 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sparkles,
+  ChevronDown,
+  ArrowUpDown,
+  Users,
+  Search,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../hooks/useAxiosSecure/useAxiosSecure";
@@ -16,13 +20,18 @@ import useAxiosSecure from "../../hooks/useAxiosSecure/useAxiosSecure";
 const renderPreviewText = (template = "", variables = {}) =>
   String(template).replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
     const val = variables[key];
-    return val !== undefined && val !== null && val !== "" ? String(val) : `{{${key}}}`;
+    return val !== undefined && val !== null && val !== ""
+      ? String(val)
+      : `{{${key}}}`;
   });
 
 const EventEmailModal = ({
   isOpen,
   onClose,
   endpoint,
+  recipientsEndpoint,
+  defaultSortOrder = "asc",
+  mapRecipient,
   eventTitle,
   filters = {},
   filterSummary = [],
@@ -43,6 +52,14 @@ const EventEmailModal = ({
   const [sending, setSending] = useState(false);
   const [deliveryReport, setDeliveryReport] = useState(null);
 
+  // Recipient dropdown selection state
+  const [sortOrder, setSortOrder] = useState(defaultSortOrder);
+  const [recipientsList, setRecipientsList] = useState([]);
+  const [loadingRecipients, setLoadingRecipients] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [recipientSearch, setRecipientSearch] = useState("");
+
   useEffect(() => {
     if (!isOpen) return;
     const firstTemplate = templates[0];
@@ -59,9 +76,99 @@ const EventEmailModal = ({
     setSkipAlreadySent(true);
     setPreviewMode(false);
     setDeliveryReport(null);
-  }, [isOpen, templates]);
+    setSortOrder(defaultSortOrder);
+    setIsDropdownOpen(false);
+    setRecipientSearch("");
+  }, [isOpen, templates, defaultSortOrder]);
+
+  // Fetch matching recipients for dropdown selection when recipientsEndpoint is provided
+  useEffect(() => {
+    if (!isOpen || !recipientsEndpoint) return;
+    let cancelled = false;
+
+    const fetchRecipients = async () => {
+      setLoadingRecipients(true);
+      try {
+        const res = await axiosSecure.get(recipientsEndpoint, {
+          params: {
+            ...filters,
+            paymentStatus: filters.status ?? filters.paymentStatus,
+            sortOrder,
+            page: 1,
+            limit: 500,
+          },
+        });
+        if (cancelled) return;
+        const rows = Array.isArray(res?.data?.data) ? res.data.data : [];
+        const mapped = rows
+          .filter((r) => r?.email && String(r.email).trim())
+          .map((r) =>
+            mapRecipient
+              ? mapRecipient(r)
+              : {
+                  id: String(r._id),
+                  name: r.name || r.nameEnglish || "Participant",
+                  email: String(r.email).trim(),
+                  meta:
+                    [r.bibNumber, r.category, r.gender]
+                      .filter(Boolean)
+                      .join(" • ") || "",
+                  createdAt: r.createdAt || "",
+                },
+          );
+        setRecipientsList(mapped);
+        setSelectedIds(mapped.map((item) => item.id));
+      } catch (err) {
+        console.error("Failed to fetch email recipients:", err);
+        if (!cancelled) {
+          setRecipientsList([]);
+          setSelectedIds([]);
+        }
+      } finally {
+        if (!cancelled) setLoadingRecipients(false);
+      }
+    };
+
+    fetchRecipients();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, recipientsEndpoint, sortOrder, JSON.stringify(filters)]);
+
+  const filteredDropdownRecipients = useMemo(() => {
+    const q = recipientSearch.trim().toLowerCase();
+    if (!q) return recipientsList;
+    return recipientsList.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        (r.meta && r.meta.toLowerCase().includes(q)),
+    );
+  }, [recipientsList, recipientSearch]);
 
   if (!isOpen) return null;
+
+  const hasRecipientSelector = Boolean(recipientsEndpoint);
+  const effectiveRecipientCount = hasRecipientSelector
+    ? selectedIds.length
+    : recipientCount;
+  const allSelected =
+    recipientsList.length > 0 && selectedIds.length === recipientsList.length;
+
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(recipientsList.map((r) => r.id));
+    }
+  };
+
+  const toggleRecipient = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
 
   const handleSelectTemplate = (tpl) => {
     setSelectedTemplateId(tpl.id);
@@ -74,7 +181,9 @@ const EventEmailModal = ({
     const token = `{{${key}}}`;
     const el = textareaRef.current;
     if (!el || previewMode) {
-      setMessage((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${token}`);
+      setMessage(
+        (prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${token}`,
+      );
       return;
     }
 
@@ -102,11 +211,13 @@ const EventEmailModal = ({
       return;
     }
 
-    if (recipientCount === 0) {
+    if (effectiveRecipientCount === 0) {
       Swal.fire({
         icon: "info",
-        title: "No Recipients",
-        text: "No participants match the current filters.",
+        title: "No Recipients Selected",
+        text: hasRecipientSelector
+          ? "Please select at least one recipient from the dropdown."
+          : "No participants match the current filters.",
         confirmButtonColor: "#059669",
       });
       return;
@@ -114,7 +225,7 @@ const EventEmailModal = ({
 
     const confirm = await Swal.fire({
       title: "Send Personalized Emails?",
-      text: `This will send personalized emails to up to ${recipientCount} matched recipient(s).`,
+      text: `This will send personalized emails to up to ${effectiveRecipientCount} selected recipient(s).`,
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#059669",
@@ -130,6 +241,7 @@ const EventEmailModal = ({
     try {
       const res = await axiosSecure.post(endpoint, {
         filters,
+        ...(hasRecipientSelector ? { selectedIds, sortOrder } : {}),
         subject: subject.trim(),
         message,
         campaignKey: campaignKey.trim() || undefined,
@@ -183,9 +295,9 @@ const EventEmailModal = ({
               <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                 Send Email — {eventTitle}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              {/* <p className="text-xs text-slate-500 dark:text-slate-400">
                 Super Admin personalized email dispatch for filtered participants
-              </p>
+              </p> */}
             </div>
           </div>
           <button
@@ -199,19 +311,20 @@ const EventEmailModal = ({
         </div>
 
         {/* Active Filter Summary & Recipient Count */}
-        <div className="mt-4 rounded-2xl border border-emerald-200/70 bg-emerald-50/50 p-3.5 dark:border-emerald-900/50 dark:bg-emerald-950/25">
+        {/* <div className="mt-4 rounded-2xl border border-emerald-200/70 bg-emerald-50/50 p-3.5 dark:border-emerald-900/50 dark:bg-emerald-950/25">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               Active Audience Filters
             </span>
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                recipientCount > 0
+                effectiveRecipientCount > 0
                   ? "bg-emerald-600 text-white"
                   : "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"
               }`}
             >
-              {recipientCount} Matched Recipient{recipientCount === 1 ? "" : "s"}
+              {effectiveRecipientCount} Selected Recipient
+              {effectiveRecipientCount === 1 ? "" : "s"}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -230,7 +343,135 @@ const EventEmailModal = ({
               </span>
             )}
           </div>
-        </div>
+        </div> */}
+
+        {/* Select Recipients Dropdown (with ASC/DESC & Select All) */}
+        {hasRecipientSelector && (
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setIsDropdownOpen((prev) => !prev)}
+                className="inline-flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:!bg-slate-900 dark:text-slate-200 dark:hover:!bg-slate-800"
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Users className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span className="truncate">
+                    {loadingRecipients
+                      ? "Loading recipients..."
+                      : allSelected
+                        ? `All Selected (${recipientsList.length})`
+                        : `Selected ${selectedIds.length} of ${recipientsList.length} Users`}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                    isDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:!bg-slate-900 dark:text-slate-200 dark:hover:!bg-slate-800"
+                title="Sort recipients ASC or DESC"
+              >
+                <ArrowUpDown className="h-3.5 w-3.5 text-emerald-600" />
+                <span>{sortOrder === "asc" ? "ASC" : "DESC"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSelectAll}
+                disabled={loadingRecipients || recipientsList.length === 0}
+                className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+              >
+                {allSelected ? "Deselect All" : "Select All"}
+              </button>
+            </div>
+
+            {isDropdownOpen && (
+              <div className="mt-2.5 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:!bg-slate-900">
+                <div className="relative mb-2">
+                  <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={recipientSearch}
+                    onChange={(e) => setRecipientSearch(e.target.value)}
+                    placeholder="Search user by name, email, bib..."
+                    className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-2.5 text-xs text-slate-800 outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+
+                {recipientsList.length > 0 && (
+                  <label className="mb-1.5 flex cursor-pointer items-center gap-2 border-b border-slate-100 px-2 py-1.5 text-xs font-bold text-slate-800 dark:border-slate-800 dark:text-slate-200">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={toggleSelectAll}
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Select All ({recipientsList.length})</span>
+                  </label>
+                )}
+
+                <div className="max-h-52 space-y-1 overflow-y-auto pr-1">
+                  {loadingRecipients ? (
+                    <div className="py-4 text-center text-xs text-slate-400">
+                      Loading users...
+                    </div>
+                  ) : filteredDropdownRecipients.length === 0 ? (
+                    <div className="py-4 text-center text-xs text-slate-400">
+                      No matching recipients found.
+                    </div>
+                  ) : (
+                    filteredDropdownRecipients.map((r, idx) => {
+                      const checked = selectedIds.includes(r.id);
+                      return (
+                        <label
+                          key={r.id}
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors ${
+                            checked
+                              ? "bg-emerald-50/70 dark:bg-emerald-950/30"
+                              : "hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleRecipient(r.id)}
+                              className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                            />
+                            <span className="shrink-0 text-[10px] font-semibold text-slate-400">
+                              #{idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                                {r.name}
+                              </p>
+                              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                                {r.email}
+                              </p>
+                            </div>
+                          </div>
+                          {r.meta && (
+                            <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              {r.meta}
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Preset Templates */}
         {templates.length > 0 && (
@@ -381,7 +622,7 @@ const EventEmailModal = ({
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Sample Participant Preview
               </p>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="shadow-xs rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                 <div className="border-b-2 border-emerald-500 pb-3">
                   <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                     {eventTitle}
@@ -475,7 +716,7 @@ const EventEmailModal = ({
             </button>
             <button
               type="submit"
-              disabled={sending || recipientCount === 0}
+              disabled={sending || effectiveRecipientCount === 0}
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:opacity-60"
             >
               {sending ? (
