@@ -6,6 +6,7 @@ import {
   Mail,
   Lock,
   Unlock,
+  UserCheck,
 } from "lucide-react";
 
 const MarathonDashboardHeader = ({
@@ -14,10 +15,12 @@ const MarathonDashboardHeader = ({
   isSuperAdmin,
   canManageSettings,
   isFormOpen,
+  isAdvisorsOnly,
   togglingStatus,
   onRefresh,
   onExportPDF,
   onToggleRegistration,
+  onToggleAdvisorsOnly,
   onOpenEmailModal,
   onOpenSettingsModal,
 }) => {
@@ -78,6 +81,21 @@ const MarathonDashboardHeader = ({
                   <span>{togglingStatus ? "Updating..." : "Open Form"}</span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleAdvisorsOnly}
+              disabled={togglingStatus}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                isAdvisorsOnly
+                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-900/60"
+                  : "border-slate-200 bg-card text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:!bg-slate-900 dark:text-slate-200 dark:hover:!bg-slate-800"
+              }`}
+              title="Toggle Advisors Only registration mode"
+            >
+              <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <span>{isAdvisorsOnly ? "Advisors Only (Active)" : "Advisors Only"}</span>
             </button>
 
             <button

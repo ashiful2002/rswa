@@ -187,6 +187,20 @@ const MarathonForm = () => {
     }
   };
 
+  const allowedCategories = summary?.allowedCategories?.length
+    ? summary.allowedCategories
+    : ["Student", "Advisor RSWA", "General People"];
+
+  useEffect(() => {
+    if (!allowedCategories.includes(formData.category)) {
+      setFormData((prev) => ({
+        ...prev,
+        category: allowedCategories[0],
+      }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary?.allowedCategories]);
+
   const isStudent = formData.category === "Student";
   const isRegistrationClosed = summary?.isOpen === false;
 
@@ -283,6 +297,7 @@ const MarathonForm = () => {
                   maleRemaining={maleRemaining}
                   femaleRemaining={femaleRemaining}
                   isStudent={isStudent}
+                  allowedCategories={allowedCategories}
                 />
 
                 <MarathonPaymentSection

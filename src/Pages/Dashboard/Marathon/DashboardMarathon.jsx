@@ -39,6 +39,7 @@ const DashboardMarathon = () => {
     Nagad: "",
     Rocket: "",
     isOpen: true,
+    allowedCategories: ["Student", "Advisor RSWA", "General People"],
   });
   const [savingSettings, setSavingSettings] = useState(false);
   const [togglingStatus, setTogglingStatus] = useState(false);
@@ -103,8 +104,64 @@ const DashboardMarathon = () => {
       Nagad: summary?.paymentNumbers?.Nagad || "",
       Rocket: summary?.paymentNumbers?.Rocket || "",
       isOpen: summary?.isOpen ?? true,
+      allowedCategories: summary?.allowedCategories?.length
+        ? summary.allowedCategories
+        : ["Student", "Advisor RSWA", "General People"],
     });
     setIsSettingsOpen(true);
+  };
+
+  const allowedCategories = summary?.allowedCategories?.length
+    ? summary.allowedCategories
+    : ["Student", "Advisor RSWA", "General People"];
+  const isAdvisorsOnly =
+    allowedCategories.length === 1 && allowedCategories[0] === "Advisor RSWA";
+
+  const handleToggleAdvisorsOnly = async () => {
+    const nextAdvisorsOnly = !isAdvisorsOnly;
+    const confirm = await Swal.fire({
+      title: nextAdvisorsOnly
+        ? "Open for Advisors Only?"
+        : "Allow All Categories?",
+      text: nextAdvisorsOnly
+        ? "This will open the Marathon form exclusively for Advisor RSWA."
+        : "Students, Advisors, and General People will all be able to register.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#059669",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: nextAdvisorsOnly
+        ? "Yes, Advisors Only"
+        : "Yes, Allow All",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    setTogglingStatus(true);
+    try {
+      await axiosSecure.patch(`${API_ENDPOINTS.MARATHON}/settings`, {
+        ...(nextAdvisorsOnly ? { isOpen: true } : {}),
+        allowedCategories: nextAdvisorsOnly
+          ? ["Advisor RSWA"]
+          : ["Student", "Advisor RSWA", "General People"],
+      });
+      await refetchSummary();
+      Swal.fire(
+        "Updated!",
+        nextAdvisorsOnly
+          ? "Marathon form is now open for Advisor RSWA only."
+          : "All runner categories are now allowed.",
+        "success",
+      );
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to update allowed categories.",
+        "error",
+      );
+    } finally {
+      setTogglingStatus(false);
+    }
   };
 
   const handleToggleRegistration = async () => {
@@ -160,6 +217,7 @@ const DashboardMarathon = () => {
           Rocket: settingsForm.Rocket,
         },
         isOpen: settingsForm.isOpen,
+        allowedCategories: settingsForm.allowedCategories,
       });
       await refetchSummary();
       setIsSettingsOpen(false);
@@ -297,6 +355,7 @@ const DashboardMarathon = () => {
         isSuperAdmin={isSuperAdmin}
         canManageSettings={canManageSettings}
         isFormOpen={summary?.isOpen ?? true}
+        isAdvisorsOnly={isAdvisorsOnly}
         togglingStatus={togglingStatus}
         onRefresh={() => {
           refetchRegistrations();
@@ -304,6 +363,7 @@ const DashboardMarathon = () => {
         }}
         onExportPDF={handleExportPDF}
         onToggleRegistration={handleToggleRegistration}
+        onToggleAdvisorsOnly={handleToggleAdvisorsOnly}
         onOpenEmailModal={() => setIsEmailModalOpen(true)}
         onOpenSettingsModal={openSettingsModal}
       />

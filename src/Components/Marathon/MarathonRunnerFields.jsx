@@ -24,7 +24,13 @@ const MarathonRunnerFields = ({
   maleRemaining,
   femaleRemaining,
   isStudent,
+  allowedCategories = ["Student", "Advisor RSWA", "General People"],
 }) => {
+  const visibleCategories = CATEGORIES.filter((cat) =>
+    allowedCategories.includes(cat.id),
+  );
+  const isAdvisorsOnly =
+    allowedCategories.length === 1 && allowedCategories[0] === "Advisor RSWA";
   const genderOptions = [
     {
       value: "Male",
@@ -54,11 +60,26 @@ const MarathonRunnerFields = ({
     <>
       {/* Category Selection */}
       <div>
-        <label className="mb-2.5 block text-sm font-bold text-slate-800 dark:text-slate-100">
-          Select Category <span className="text-rose-500">*</span>
-        </label>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {CATEGORIES.map((cat) => {
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <label className="block text-sm font-bold text-slate-800 dark:text-slate-100">
+            Select Category <span className="text-rose-500">*</span>
+          </label>
+          {isAdvisorsOnly && (
+            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              Open for Advisors Only
+            </span>
+          )}
+        </div>
+        <div
+          className={`grid grid-cols-1 gap-3 ${
+            visibleCategories.length === 1
+              ? "sm:grid-cols-1"
+              : visibleCategories.length === 2
+                ? "sm:grid-cols-2"
+                : "sm:grid-cols-3"
+          }`}
+        >
+          {visibleCategories.map((cat) => {
             const active = formData.category === cat.id;
             return (
               <button
