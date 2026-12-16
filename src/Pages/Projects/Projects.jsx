@@ -39,7 +39,7 @@ const Projects = () => {
     setLoading(true);
     try {
       // Fetch only Completed projects for public site view
-      let url = `${API_ENDPOINTS.PROJECTS}?page=${currentPage}&limit=9&status=Completed`;
+      let url = `${API_ENDPOINTS.PROJECTS}?page=${currentPage}&limit=9&status=Completed&sortField=endDate&sortOrder=desc`;
       if (selectedCategory !== "All") {
         url += `&category=${encodeURIComponent(selectedCategory)}`;
       }

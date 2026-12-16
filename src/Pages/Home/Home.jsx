@@ -2,6 +2,7 @@ import React from "react";
 import HeroSection from "./HeroSection";
 import MissionSection from "./MissionSection";
 import NotablePersonalitiesSection from "./NotablePersonalitiesSection";
+import FeaturedProjectsSection from "./FeaturedProjectsSection";
 import ServicesSection from "./ServicesSection";
 import TeamSection from "./TeamSection";
 import DonateSection from "./DonateSection";
@@ -49,6 +50,7 @@ const Home = () => {
       <HeroSection />
 
       <NotablePersonalitiesSection />
+      <FeaturedProjectsSection />
       <MissionSection />
 
       <ServicesSection />

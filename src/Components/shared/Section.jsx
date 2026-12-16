@@ -28,7 +28,7 @@ const Section = ({
     <section
       ref={animate ? ref : null}
       id={id}
-      className={`py-16 transition-colors duration-200 md:py-24 ${
+      className={`py-10 transition-colors duration-200 md:py-14 ${
         animate
           ? `transition-smooth ${isVisible ? "fade-in" : "opacity-0"}`
           : ""

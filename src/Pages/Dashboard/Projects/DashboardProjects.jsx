@@ -49,6 +49,7 @@ const DashboardProjects = () => {
   });
 
   const { role } = useUserRole();
+  const isSuperAdmin = role === "super_admin";
   const isAdmin = role === "super_admin" || role === "admin";
   const isModerator = role === "moderator" || isAdmin;
 
@@ -64,7 +65,7 @@ const DashboardProjects = () => {
   const fetchProjects = async () => {
     setLoading(true);
     try {
-      let url = `${API_ENDPOINTS.PROJECTS}?page=${currentPage}&limit=9`;
+      let url = `${API_ENDPOINTS.PROJECTS}?page=${currentPage}&limit=9&sortField=endDate&sortOrder=desc`;
       if (selectedCategory !== "All") {
         url += `&category=${encodeURIComponent(selectedCategory)}`;
       }
@@ -82,6 +83,22 @@ const DashboardProjects = () => {
     } catch (err) {
       console.error("Failed to fetch projects:", err);
       setLoading(false);
+    }
+  };
+
+  const handleToggleFeatured = async (project) => {
+    if (!isSuperAdmin) return;
+    try {
+      await axiosSecure.patch(`${API_ENDPOINTS.PROJECTS}/${project._id}`, {
+        isFeatured: !project.isFeatured,
+      });
+      fetchProjects();
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Failed to update featured status.",
+        "error",
+      );
     }
   };
 
@@ -301,6 +318,8 @@ const DashboardProjects = () => {
         projects={projects}
         loading={loading}
         isAdmin={isAdmin}
+        isSuperAdmin={isSuperAdmin}
+        onToggleFeatured={handleToggleFeatured}
         onEdit={handleOpenEditModal}
         onDelete={handleDelete}
       />

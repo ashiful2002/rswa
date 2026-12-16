@@ -60,7 +60,7 @@ const NotablePersonalitiesSection = () => {
   }, [personalities]);
 
   return (
-    <Section className="py-10 sm:py-12 md:py-16">
+    <Section className="!pb-8 !pt-4 sm:!pb-10 sm:!pt-6">
       <div className="mb-8 text-center sm:mb-10">
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl md:text-4xl">
           রৌমারী বিখ্যাত ব্যাক্তিগণ

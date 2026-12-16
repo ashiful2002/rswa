@@ -1,6 +1,14 @@
-import { Edit2, Trash2, RefreshCw } from "lucide-react";
+import { Edit2, Trash2, RefreshCw, Star } from "lucide-react";
 
-const ProjectTable = ({ projects, loading, isAdmin, onEdit, onDelete }) => {
+const ProjectTable = ({
+  projects,
+  loading,
+  isAdmin,
+  isSuperAdmin,
+  onToggleFeatured,
+  onEdit,
+  onDelete,
+}) => {
   return (
     <div className="shadow-xs overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 dark:bg-slate-900">
       <div className="overflow-x-auto">
@@ -10,6 +18,7 @@ const ProjectTable = ({ projects, loading, isAdmin, onEdit, onDelete }) => {
               <th className="px-4 py-3.5">Project</th>
               <th className="px-4 py-3.5">Category</th>
               <th className="px-4 py-3.5">Status</th>
+              {isSuperAdmin && <th className="px-4 py-3.5">Home Featured</th>}
               <th className="px-4 py-3.5">Beneficiaries</th>
               <th className="px-4 py-3.5">Date</th>
               <th className="px-4 py-3.5 text-right">Actions</th>
@@ -18,7 +27,10 @@ const ProjectTable = ({ projects, loading, isAdmin, onEdit, onDelete }) => {
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
             {loading ? (
               <tr>
-                <td colSpan="6" className="py-12 text-center text-slate-400">
+                <td
+                  colSpan={isSuperAdmin ? 7 : 6}
+                  className="py-12 text-center text-slate-400"
+                >
                   <div className="flex flex-col items-center gap-2">
                     <RefreshCw className="h-6 w-6 animate-spin text-emerald-500" />
                     <span>Loading project records...</span>
@@ -27,7 +39,10 @@ const ProjectTable = ({ projects, loading, isAdmin, onEdit, onDelete }) => {
               </tr>
             ) : projects.length === 0 ? (
               <tr>
-                <td colSpan="6" className="py-12 text-center text-slate-400">
+                <td
+                  colSpan={isSuperAdmin ? 7 : 6}
+                  className="py-12 text-center text-slate-400"
+                >
                   No projects found matching the criteria.
                 </td>
               </tr>
@@ -75,6 +90,27 @@ const ProjectTable = ({ projects, loading, isAdmin, onEdit, onDelete }) => {
                       {p.status}
                     </span>
                   </td>
+                  {isSuperAdmin && (
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => onToggleFeatured?.(p)}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                          p.isFeatured
+                            ? "bg-amber-50 text-amber-700 ring-1 ring-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-700/60"
+                            : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
+                        }`}
+                        title="Toggle Featured Project on Home Page"
+                      >
+                        <Star
+                          className={`h-3 w-3 ${
+                            p.isFeatured ? "fill-amber-500 text-amber-500" : ""
+                          }`}
+                        />
+                        <span>{p.isFeatured ? "Featured" : "Mark"}</span>
+                      </button>
+                    </td>
+                  )}
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
                     {p.impactMetrics?.beneficiaries || "N/A"}
                   </td>
