@@ -4,7 +4,7 @@ import useUserRole from "../../hooks/useUserRole/UseUserRole";
 import useAuth from "../../hooks/useAuth";
 import DashboardSkeleton from "../Dashboard/DashboardSkeleton";
 
-const AdminRoute = ({ children }) => {
+const AdminRoute = ({ children, allowModerator = true }) => {
   const { user, loading } = useAuth();
   const { role, roleLoading } = useUserRole();
   const location = useLocation();
@@ -18,7 +18,9 @@ const AdminRoute = ({ children }) => {
   }
 
   const isAllowed =
-    role === "super_admin" || role === "admin" || role === "moderator";
+    role === "super_admin" ||
+    role === "admin" ||
+    (allowModerator && role === "moderator");
 
   if (!isAllowed) {
     return <Navigate to="/forbidden" state={{ from: location }} replace />;

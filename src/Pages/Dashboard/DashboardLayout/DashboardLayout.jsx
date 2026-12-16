@@ -15,6 +15,7 @@ import {
   Flag,
   User,
   HeartHandshake,
+  BookOpen,
 } from "lucide-react";
 import logo from "../../../assets/logo.png";
 import useAuth from "../../../hooks/useAuth";
@@ -60,6 +61,15 @@ const DashboardLayout = () => {
           label: "Manage Projects",
           icon: FolderKanban,
         },
+        ...(role === "super_admin" || role === "admin"
+          ? [
+              {
+                path: "/dashboard/notable-personalities",
+                label: "Notable Personalities",
+                icon: BookOpen,
+              },
+            ]
+          : []),
         {
           path: "/dashboard/birthday-card",
           label: "Birthday Card",
@@ -114,6 +124,8 @@ const DashboardLayout = () => {
       return "Victory Day Mini Marathon 2026";
     if (location.pathname === "/dashboard/projects")
       return "Manage Projects & Initiatives";
+    if (location.pathname === "/dashboard/notable-personalities")
+      return "Notable Personalities Management";
     if (location.pathname === "/dashboard/users") return "User Management";
     if (location.pathname === "/dashboard/committee")
       return "Executive Committee Management";

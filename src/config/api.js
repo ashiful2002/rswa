@@ -17,4 +17,5 @@ export const API_ENDPOINTS = {
   STUDENT_AWARD: `${BASE_URL}/student-award`,
   COMMITTEE: `${BASE_URL}/committee`,
   MARATHON: `${BASE_URL}/marathon`,
+  NOTABLE_PERSONALITIES: `${BASE_URL}/notable-personalities`,
 };

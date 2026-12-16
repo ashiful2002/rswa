@@ -49,6 +49,12 @@ const MarathonForm = lazy(
 const Signin = lazy(() => import("./Pages/SignIn/Signin.jsx"));
 const Projects = lazy(() => import("./Pages/Projects/Projects.jsx"));
 const ProjectDetails = lazy(() => import("./Pages/Projects/ProjectDetails.jsx"));
+const NotablePersonalities = lazy(
+  () => import("./Pages/Home/NotablePersonalities.jsx"),
+);
+const NotablePersonalityDetails = lazy(
+  () => import("./Pages/Home/NotablePersonalityDetails.jsx"),
+);
 const Forbidden = lazy(() => import("./Pages/Forbidden.jsx"));
 
 // Lazy-loaded Dashboard pages
@@ -72,6 +78,12 @@ const DashboardStudentAward = lazy(
 );
 const DashboardProjects = lazy(
   () => import("./Pages/Dashboard/Projects/DashboardProjects.jsx"),
+);
+const DashboardNotablePersonalities = lazy(
+  () =>
+    import(
+      "./Pages/Dashboard/NotablePersonalities/DashboardNotablePersonalities.jsx"
+    ),
 );
 const DashboardUserManagement = lazy(
   () => import("./Pages/Dashboard/DashboardUserManagement.jsx"),
@@ -114,6 +126,14 @@ const router = createBrowserRouter([
       {
         path: "/projects/:slug",
         element: <ProjectDetails />,
+      },
+      {
+        path: "/notable-personalities",
+        element: <NotablePersonalities />,
+      },
+      {
+        path: "/notable-personalities/:idOrSlug",
+        element: <NotablePersonalityDetails />,
       },
       {
         path: "/projects/forms/marathon",
@@ -234,6 +254,14 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <DashboardProjects />
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "notable-personalities",
+        element: (
+          <AdminRoute allowModerator={false}>
+            <DashboardNotablePersonalities />
           </AdminRoute>
         ),
       },
