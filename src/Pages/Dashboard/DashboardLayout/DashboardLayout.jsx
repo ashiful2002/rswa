@@ -16,6 +16,7 @@ import {
   User,
   HeartHandshake,
   BookOpen,
+  ClipboardList,
 } from "lucide-react";
 import logo from "../../../assets/logo.png";
 import useAuth from "../../../hooks/useAuth";
@@ -83,6 +84,11 @@ const DashboardLayout = () => {
                 icon: Award,
               },
               {
+                path: "/dashboard/forms",
+                label: "Form Builder",
+                icon: ClipboardList,
+              },
+              {
                 path: "/dashboard/users",
                 label: "User Management",
                 icon: Users,
@@ -129,6 +135,8 @@ const DashboardLayout = () => {
     if (location.pathname === "/dashboard/users") return "User Management";
     if (location.pathname === "/dashboard/committee")
       return "Executive Committee Management";
+    if (location.pathname.startsWith("/dashboard/forms"))
+      return "Dynamic Form Builder";
     if (location.pathname === "/dashboard/content") return "Content Management";
     if (location.pathname === "/dashboard/profile") return "My Profile";
     if (location.pathname === "/dashboard/bg-tracker")

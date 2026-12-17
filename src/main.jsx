@@ -94,6 +94,15 @@ const AdminUserProfileView = lazy(
 const DashboardCommittee = lazy(
   () => import("./Pages/Dashboard/Committee/DashboardCommittee.jsx"),
 );
+const DashboardForms = lazy(
+  () => import("./Pages/Dashboard/Forms/DashboardForms.jsx"),
+);
+const FormSubmissions = lazy(
+  () => import("./Pages/Dashboard/Forms/FormSubmissions.jsx"),
+);
+const DynamicFormPage = lazy(
+  () => import("./Pages/Forms/DynamicFormPage.jsx"),
+);
 const DashboardContent = lazy(
   () => import("./Pages/Dashboard/DashboardContent.jsx"),
 );
@@ -138,6 +147,10 @@ const router = createBrowserRouter([
       {
         path: "/projects/forms/marathon",
         element: <MarathonForm />,
+      },
+      {
+        path: "/forms/:slug",
+        element: <DynamicFormPage />,
       },
       {
         path: "/archives",
@@ -286,6 +299,22 @@ const router = createBrowserRouter([
         element: (
           <SuperAdminRoute>
             <DashboardCommittee />
+          </SuperAdminRoute>
+        ),
+      },
+      {
+        path: "forms",
+        element: (
+          <SuperAdminRoute>
+            <DashboardForms />
+          </SuperAdminRoute>
+        ),
+      },
+      {
+        path: "forms/:id/submissions",
+        element: (
+          <SuperAdminRoute>
+            <FormSubmissions />
           </SuperAdminRoute>
         ),
       },

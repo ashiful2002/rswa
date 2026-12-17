@@ -18,4 +18,5 @@ export const API_ENDPOINTS = {
   COMMITTEE: `${BASE_URL}/committee`,
   MARATHON: `${BASE_URL}/marathon`,
   NOTABLE_PERSONALITIES: `${BASE_URL}/notable-personalities`,
+  FORMS: `${BASE_URL}/forms`,
 };
