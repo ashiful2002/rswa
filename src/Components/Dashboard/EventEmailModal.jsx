@@ -39,6 +39,7 @@ const EventEmailModal = ({
   templates = [],
   placeholders = [],
   sampleData = {},
+  enableCertificateOption = false,
 }) => {
   const axiosSecure = useAxiosSecure();
   const textareaRef = useRef(null);
@@ -48,6 +49,7 @@ const EventEmailModal = ({
   const [message, setMessage] = useState("");
   const [campaignKey, setCampaignKey] = useState("");
   const [skipAlreadySent, setSkipAlreadySent] = useState(true);
+  const [attachCertificate, setAttachCertificate] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [sending, setSending] = useState(false);
   const [deliveryReport, setDeliveryReport] = useState(null);
@@ -67,10 +69,12 @@ const EventEmailModal = ({
       setSelectedTemplateId(firstTemplate.id);
       setSubject(firstTemplate.subject || "");
       setMessage(firstTemplate.message || "");
+      setAttachCertificate(Boolean(firstTemplate.attachCertificate));
     } else {
       setSelectedTemplateId("custom");
       setSubject("");
       setMessage("");
+      setAttachCertificate(false);
     }
     setCampaignKey("");
     setSkipAlreadySent(true);
@@ -174,6 +178,9 @@ const EventEmailModal = ({
     setSelectedTemplateId(tpl.id);
     setSubject(tpl.subject || "");
     setMessage(tpl.message || "");
+    if (enableCertificateOption) {
+      setAttachCertificate(Boolean(tpl.attachCertificate));
+    }
     setDeliveryReport(null);
   };
 
@@ -242,6 +249,7 @@ const EventEmailModal = ({
       const res = await axiosSecure.post(endpoint, {
         filters,
         ...(hasRecipientSelector ? { selectedIds, sortOrder } : {}),
+        ...(enableCertificateOption ? { attachCertificate } : {}),
         subject: subject.trim(),
         message,
         campaignKey: campaignKey.trim() || undefined,
@@ -614,6 +622,17 @@ const EventEmailModal = ({
                   />
                   <span>Skip already emailed for this campaign</span>
                 </label>
+                {enableCertificateOption && (
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300 sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      checked={attachCertificate}
+                      onChange={(e) => setAttachCertificate(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Attach Personalized E-Certificate (PDF)</span>
+                  </label>
+                )}
               </div>
             </>
           ) : (

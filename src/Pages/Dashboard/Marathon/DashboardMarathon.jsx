@@ -431,6 +431,7 @@ const DashboardMarathon = () => {
           endpoint={`${API_ENDPOINTS.MARATHON}/send-email`}
           recipientsEndpoint={API_ENDPOINTS.MARATHON}
           defaultSortOrder={sortOrder}
+          enableCertificateOption
           eventTitle="Victory Day Mini Marathon 2026"
           filters={{
             status: statusFilter,
@@ -463,6 +464,15 @@ const DashboardMarathon = () => {
                 "Reminder: Victory Day Mini Marathon 2026 Starts at {{startTime}}",
               message:
                 "Hi {{name}},\n\nThis is a friendly reminder for Victory Day Mini Marathon 2026 on 18 December 2026.\n\n- Your Bib Number: {{bibNumber}}\n- Race: {{distance}} ({{gender}})\n- Start Time: {{startTime}}\n- Location: {{location}}\n\nBest of luck!",
+            },
+            {
+              id: "e-certificate",
+              label: "E-Certificate",
+              attachCertificate: true,
+              subject:
+                "Your E-Certificate — Victory Day Mini Marathon 2026 | Season 02",
+              message:
+                "Hi {{name}},\n\nCongratulations on completing the Victory Day Mini Marathon 2026 | Season 02 ({{distance}})!\n\nPlease find your personalized Certificate of Appreciation attached to this email (Bib: {{bibNumber}}).\n\nThank you for running with Rowmari Students Welfare Association (RSWA)!",
             },
           ]}
           placeholders={[
